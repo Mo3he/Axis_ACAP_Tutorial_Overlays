@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "dbus": {
+      "requiredMethods": [
+        "com.axis.Graphics2.*",
+        "com.axis.Overlay2.*"
+      ]
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "ov_values",
+      "friendlyName": "Overlay 2 Values",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "12.10.68",
+          "max": "13"
+        }
+      ]
+    },
+    "configuration": {
+      "paramConfig": [
+        {
+          "name": "Title",
+          "default": "Camera",
+          "type": "string"
+        },
+        {
+          "name": "Position",
+          "default": "bottomLeft",
+          "type": "enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right"
+        },
+        {
+          "name": "TextColor",
+          "default": "#ffffff",
+          "type": "string"
+        },
+        {
+          "name": "BackgroundOpacity",
+          "default": "60",
+          "type": "int:min=0;max=100"
+        }
+      ]
+    }
+  }
+}

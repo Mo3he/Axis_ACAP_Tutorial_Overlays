@@ -1,0 +1,146 @@
+---
+title: Graphics on the video
+summary: Draw a live graph, a gauge and a vector icon with Cairo paths. Shapes that scale to any stream and need no image files.
+time: 30 minutes
+needs: Lesson 2
+code: yes
+---
+
+# Lesson 3: Graphics on the video
+
+## What you'll learn
+
+- How Cairo draws with **paths**: lines, arcs, fills and strokes
+- How to keep a short history of values and draw it as a **graph**
+- How to draw a **gauge** with arcs, and color it by value
+- How to draw an **icon** from shapes instead of an image file
+
+## The idea
+
+Text tells people a number; graphics show them at a glance whether it's normal. This app draws one panel in the bottom-right corner with three things in it:
+
+- a line graph of the CPU load over the last minute
+- a thermometer icon
+- a gauge for the chip temperature, green when cool and red when hot
+
+![A dark panel with a green line graph titled CPU load, last minute, a red and white thermometer, and a round gauge reading 32°](images/graphics.webp "The panel in the bottom-right corner of the live video")
+
+Everything in Cairo is drawn the same way:
+
+1. **Describe a path**: `cairo_move_to()`, `cairo_line_to()`, `cairo_arc()`, `cairo_rectangle()`. Nothing is drawn yet.
+2. **Set how it looks**: `cairo_set_source_rgb()` for the color, `cairo_set_line_width()` for the thickness.
+3. **Paint it**: `cairo_stroke()` draws along the path, `cairo_fill()` fills it in.
+
+## Build, install and run
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cd ../03-graphics
+./build.sh
+cam.sh install build/Overlay_3_Graphics_1_0_0_aarch64.eap
+cam.sh start ov_graphics
+cam.sh logs ov_graphics
+```
+
+### curl
+
+```sh
+cd ../03-graphics
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_3_Graphics_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_graphics"
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep ov_graphics
+```
+<!-- /tabs -->
+
+## What you should see
+
+```text
+ov_graphics[557805]: Graphics overlay 640x208: CPU load 0.61, temperature 32.0 °C
+```
+
+Watch the panel in the live view for a minute. The graph moves left, one point per second. To make it jump, start another app that keeps the camera busy, such as a detector from the [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/).
+
+## How the code works
+
+Open [`app/main.c`](app/main.c).
+
+### 1. A minute of history
+
+```c
+memmove(load_history, load_history + 1, (HISTORY - 1) * sizeof(double));
+load_history[HISTORY - 1] = read_number("/proc/loadavg");
+```
+
+Every second the oldest value moves out on the left, and the newest goes in on the right.
+
+### 2. The graph: one path, stroked and filled
+
+```c
+cairo_move_to(cr, x, y + h - load_history[0] / top * h);
+for (int i = 1; i < HISTORY; i++) {
+    cairo_line_to(cr, x + w * i / (HISTORY - 1), y + h - load_history[i] / top * h);
+}
+cairo_stroke_preserve(cr);   // draw the line, and keep the path
+cairo_line_to(cr, x + w, y + h);
+cairo_line_to(cr, x, y + h);
+cairo_close_path(cr);
+cairo_fill(cr);              // fill the area under it, see-through
+```
+
+Screen coordinates grow **downwards**, so a high value means a small `y`: `y + h - value * h`. `cairo_stroke_preserve()` draws the line but keeps the path, so the same path can be closed along the bottom and filled.
+
+### 3. The gauge: two arcs
+
+```c
+cairo_arc(cr, cx, cy, radius, start, start + sweep);           // the grey track
+cairo_stroke(cr);
+cairo_set_source_rgb(cr, MIN(1, share * 2), MIN(1, 2 - share * 2), 0.2);
+cairo_arc(cr, cx, cy, radius, start, start + sweep * share);   // the colored part
+cairo_stroke(cr);
+```
+
+Angles are in radians, measured clockwise from 3 o'clock. The gauge starts at `0.75 * G_PI` (lower left) and sweeps three quarters of a circle. `share` is how far the temperature is between 20 and 80 °C; the color goes from green through yellow to red as it grows. `CAIRO_LINE_CAP_ROUND` gives the arcs round ends.
+
+### 4. An icon made of shapes
+
+```c
+rounded_box(cr, x - tube / 2, y, tube, h - bulb, tube / 2);   // the tube
+cairo_fill(cr);
+cairo_arc(cr, x, y + h - bulb, bulb, 0, 2 * G_PI);            // the bulb
+cairo_fill(cr);
+```
+
+A white tube and a white circle, then a smaller red tube and circle inside them. Drawn like this, the icon stays sharp at any size and needs no image file in the package.
+
+## Try it yourself
+
+1. **A memory graph.** Add a second line, in another color, for memory use from `/proc/meminfo`.
+2. **Scale labels.** Write the graph's top value next to its top-left corner.
+3. **Your own icon.** Draw a small lightning bolt next to the CPU graph with `cairo_move_to()` and a few `cairo_line_to()` calls.
+4. **Smoother.** Use `cairo_curve_to()` instead of straight lines between points.
+
+## If something goes wrong
+
+<details>
+<summary>The graph is upside down</summary>
+
+`y` grows downwards in Cairo. A value of 0 belongs at the bottom, `y + h`, not at the top.
+
+</details>
+
+<details>
+<summary>A shape picks up lines from the one before</summary>
+
+Paths continue until they are stroked or filled. Start a separate shape with `cairo_new_sub_path()` or `cairo_new_path()`, or stroke the first one before you begin the next.
+
+</details>
+
+## Next
+
+In [lesson 4](../04-boxes/README.md) the overlay shows what an AI model sees: boxes around the objects it detects.

@@ -1,0 +1,170 @@
+---
+title: Draw what the detector sees
+summary: Run an object detector on the AI accelerator and draw a box around everything it finds, on the live video, with the Bounding Box API.
+time: 30 minutes
+needs: Lesson 3, and lesson 3 of the computer vision track
+code: yes
+---
+
+# Lesson 4: Draw what the detector sees
+
+## What you'll learn
+
+- How the **Bounding Box API** draws boxes on the live video, in step with it
+- How to give the detector the **whole** picture, so its boxes line up with the video
+- Why boxes belong in `bbox`, and text and graphics in `axoverlay`
+
+## The idea
+
+The [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/) built a detector that logs what it finds. This app runs the same detector and draws a box around each object, on the video, many times a second.
+
+![A yellow box drawn around a potted plant in the live video of an office](images/boxes.webp "The detector's box around the plant, drawn by the camera on the live video")
+
+You could draw boxes with `axoverlay`, like lessons 1 to 3. But the camera has a simpler API made for exactly this: **bbox**. You give it rectangles in fractions of the picture, and the camera draws them in every stream, at every resolution, with no Cairo and no render callback:
+
+| | axoverlay (lessons 1 to 3) | bbox (this lesson) |
+| --- | --- | --- |
+| Draws | Anything: text, shapes, graphs | Rectangles, lines and simple shapes |
+| How | Your render callback, with Cairo | A list of shapes you commit |
+| Coordinates | Pixels in your overlay | Fractions of the picture, 0.0 to 1.0 |
+| Best for | Labels, panels, dashboards | Boxes that follow moving objects |
+
+### The whole picture
+
+In the computer vision track, the detector asked for square 300x300 frames, so the camera cropped the middle of its wide view and the model never saw the edges. Boxes from that model are fractions of the square, not of the video.
+
+This app asks for small **wide** frames instead, 512x288, the same 16:9 shape as the video. larod then squeezes each frame into the model's 300x300 square. Objects look a little narrower to the model, but it sees everything, and its box coordinates are fractions of the whole picture: exactly what bbox wants.
+
+## Build, install and run
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cd ../04-boxes
+./build.sh
+cam.sh install build/Overlay_4_Boxes_1_0_0_aarch64.eap
+cam.sh start ov_boxes
+cam.sh follow ov_boxes
+```
+
+### curl
+
+```sh
+cd ../04-boxes
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_4_Boxes_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_boxes"
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep ov_boxes
+```
+<!-- /tabs -->
+
+The build downloads the detector model, as in the computer vision track.
+
+## What you should see
+
+```text
+ov_boxes[558385]: Using larod device axis-a8-dlpu-tflite
+ov_boxes[558385]: Model loaded in 3202 ms
+ov_boxes[558385]: Model input 300x300 RGB
+ov_boxes[558385]: Frames: 512x288 NV12, row pitch 512
+ov_boxes[558385]: [110.9 ms] 1 object: potted plant 72% at x 0.27-0.47 y 0.14-0.90
+```
+
+Open the live view: every object above `MinConfidence` has a box, people in green and everything else in yellow. Walk through the picture and your box follows you. The log line shows the same objects once a second.
+
+## How the code works
+
+Open [`app/main.c`](app/main.c). The detector is the computer vision track's, so only the new parts are marked `NEW`.
+
+### 1. Permission
+
+```json
+"resources": { "linux": { "user": { "groups": ["video"] } } }
+```
+
+bbox, like VDO, needs the app to be in the `video` group. Unlike axoverlay it needs no D-Bus permissions.
+
+### 2. Set up once
+
+```c
+bbox_t* boxes = bbox_view_new(1);          // video channel 1
+bbox_coordinates_frame_normalized(boxes);  // (0, 0) top-left, (1, 1) bottom-right
+bbox_style_outline(boxes);
+bbox_thickness_medium(boxes);
+const bbox_color_t green  = bbox_color_from_rgb(0x4a, 0xde, 0x80);
+const bbox_color_t yellow = bbox_color_from_rgb(0xfa, 0xcc, 0x15);
+```
+
+Making a color is slow, so the app makes its two colors once. Switching between them later, with `bbox_color()`, is fast.
+
+### 3. Draw every frame
+
+```c
+bbox_clear(boxes);                                        // forget the last frame's boxes
+for (...) {
+    bbox_color(boxes, cls == 0 ? green : yellow);         // class 0 is "person"
+    bbox_rectangle(boxes, box[1], box[0], box[3], box[2]); // x1, y1, x2, y2
+}
+bbox_commit(boxes, 0);                                    // show them, all at once
+```
+
+The detector returns boxes as top, left, bottom, right; bbox wants left, top, right, bottom, hence the shuffled indexes. Nothing shows until `bbox_commit()`, so the boxes for one frame always appear together.
+
+### 4. Frames in the video's shape
+
+```c
+VdoPair32u resolution = {.w = 512, .h = 288};
+...
+larodModel* pp = create_preprocessing(conn, frame_w, frame_h, frame_pitch, model_w, model_h, ...);
+```
+
+The preprocessing is the computer vision track's, but its input and output sizes now differ, so larod scales as well as converting the colors.
+
+### 5. Clean up
+
+```c
+bbox_clear(boxes);
+bbox_commit(boxes, 0);
+bbox_destroy(boxes);
+```
+
+When the app stops, it removes its boxes, so none are left frozen on the video.
+
+## Try it yourself
+
+1. **Labels.** Add an axoverlay overlay that writes each object's name next to its box. Both APIs use fractions of the picture, so the positions match.
+2. **Only people.** Draw boxes only for `person`, and use `bbox_style_corners()` for a different look.
+3. **Thicker when sure.** Draw objects above 80% with `bbox_thickness_thick()`.
+4. **Your own model.** Swap in the YOLOv5 model and output parsing from [computer vision lesson 5](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/).
+
+## If something goes wrong
+
+<details>
+<summary><code>Could not start the Bounding Box API</code></summary>
+
+Check that the manifest puts the app in the `video` group.
+
+</details>
+
+<details>
+<summary>The boxes are shifted or too narrow</summary>
+
+The frames and the video have different shapes. If your camera's video is 4:3, ask VDO for 4:3 frames, such as 512x384, so the model sees the same picture as the video.
+
+</details>
+
+<details>
+<summary>The boxes lag behind moving objects</summary>
+
+Each frame takes as long as the detector, about 110 ms on ARTPEC-8 and less on ARTPEC-9. Boxes are drawn when a result is ready, so they trail fast movement a little. A smaller model, or stopping other AI apps that share the accelerator, helps.
+
+</details>
+
+## Next
+
+That's the Overlays track. The [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) sends what your apps see and measure to other systems, such as MQTT and Home Assistant.
