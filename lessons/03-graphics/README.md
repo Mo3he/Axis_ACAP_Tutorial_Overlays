@@ -76,7 +76,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_3_Graphics_1_1
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_graphics"
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep ov_graphics
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i ov_graphics
 ```
 <!-- /tabs -->
 

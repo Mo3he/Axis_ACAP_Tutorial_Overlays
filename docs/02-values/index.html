@@ -11,7 +11,7 @@
   <meta property="og:title" content="Live values, your style | Overlays">
   <meta property="og:description" content="Show live readings from the camera in a styled panel, and let people choose its corner, colors and title in the camera&#39;s settings.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -122,7 +122,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_2_Va
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_values&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep ov_values</code></pre></div>
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_values</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_values[3353198]: Settings: Title=&#39;Camera&#39; Position=bottomLeft TextColor=#ffffff BackgroundOpacity=60
 ov_values[3353198]: Values: Temperature 52.0 °C, CPU load 2.04, Memory 84 %, Uptime 4d 07:37

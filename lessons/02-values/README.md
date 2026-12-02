@@ -79,7 +79,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_2_Values_1_1_1
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_values"
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep ov_values
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i ov_values
 ```
 <!-- /tabs -->
 

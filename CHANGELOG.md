@@ -1,5 +1,9 @@
 # Changelog
 
+## Documentation updates, December 2026
+
+- Lesson 4 says on its own page that cameras without the DLPU run the detector on the CPU; lesson 1's troubleshooting no longer mentions AXIS OS 11; long file names no longer widen pages on phones.
+
 ## 1.1.1
 
 - Lessons 1 to 3 (1.1.1) check each overlay buffer before drawing into it, stop cleanly if VDO's stream events fail, and lesson 2 makes an overlay again when it can't be moved.

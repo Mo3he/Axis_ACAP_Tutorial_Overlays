@@ -16,7 +16,7 @@ code: yes
 
 ## The idea
 
-The [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/) built a detector that logs what it finds. This app runs the same detector and draws a box around each object, on the video, many times a second.
+The [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/) built a detector that logs what it finds. This app runs the same detector and draws a box around each object, on the video, many times a second. On ARTPEC-8 and ARTPEC-9 cameras the detector runs on the AI accelerator; on others, such as ARTPEC-7 or Ambarella CV25 and CV75 cameras, it runs on the main processor, much more slowly, so the boxes update less often.
 
 ![A yellow box drawn around a potted plant in the live video of an office](images/boxes.webp "The detector's box around the plant, drawn by the camera on the live video")
 
@@ -61,7 +61,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_boxes"
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep ov_boxes
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i ov_boxes
 ```
 <!-- /tabs -->
 

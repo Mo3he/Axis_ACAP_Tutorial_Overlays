@@ -70,7 +70,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_1_1_1_
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_clock"
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep ov_clock
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i ov_clock
 ```
 <!-- /tabs -->
 
@@ -238,7 +238,7 @@ Check that the manifest has the `overlay` resource above, and that the camera ha
 <details>
 <summary><code>undefined symbol: axo_get_aligned_size</code></summary>
 
-The camera has AXIS OS 11, which is older than Axoverlay 2. Use the legacy version of this lesson instead (see *The older axoverlay API* above), or upgrade AXIS OS to 12.10 or newer.
+The camera's AXIS OS is older than Axoverlay 2, which needs AXIS OS 12.10 or newer. Upgrade AXIS OS on the camera.
 
 </details>
 

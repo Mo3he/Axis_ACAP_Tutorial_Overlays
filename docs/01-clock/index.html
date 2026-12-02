@@ -11,7 +11,7 @@
   <meta property="og:title" content="A clock on the video | Overlays">
   <meta property="og:description" content="Draw your own text on the live video with Axoverlay 2 and Cairo, and keep it up to date. The basis of every overlay app.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -127,7 +127,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_1_Cl
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_clock&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep ov_clock</code></pre></div>
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_clock</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_clock[3321114]: Clock ready: one overlay for each video stream
 ov_clock[3321114]: Stream 2076 (3840x2160): clock is 844x183
@@ -254,7 +254,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <details>
 <summary><code>Could not start Axoverlay 2</code></summary><p>Check that the manifest has the <code>overlay</code> resource above, and that the camera has AXIS OS 12.10 up to 13.</p>
 </details><details>
-<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The camera has AXIS OS 11, which is older than Axoverlay 2. Use the legacy version of this lesson instead (see <em>The older axoverlay API</em> above), or upgrade AXIS OS to 12.10 or newer.</p>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The camera&#39;s AXIS OS is older than Axoverlay 2, which needs AXIS OS 12.10 or newer. Upgrade AXIS OS on the camera.</p>
 </details><details>
 <summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary><p>The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. <code>cam.sh&nbsp;info</code> shows your chip as <code>Soc</code>. The app can&#39;t run on this camera, but <a href="../04-boxes/">lesson 4</a> can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.</p>
 </details><details>
