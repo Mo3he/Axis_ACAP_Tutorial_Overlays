@@ -1,5 +1,5 @@
 # Overlays 3: graphics on the video with Axoverlay 2: a graph, a gauge and a vector icon.
-# Build it with ./build.sh in this folder, or with the two commands in the lesson.
+# Build it with ./build.sh in this folder, or by hand as in Foundations lesson 1.
 ARG ARCH=aarch64
 ARG SDK_VERSION=12.10.0
 ARG UBUNTU_VERSION=24.04

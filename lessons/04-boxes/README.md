@@ -12,7 +12,7 @@ code: yes
 
 - How the **Bounding Box API** draws boxes on the live video, in step with it
 - How to give the detector the **whole** picture, so its boxes line up with the video
-- Why boxes belong in `bbox`, and text and graphics in `axoverlay`
+- Why boxes belong in `bbox`, and text and graphics in Axoverlay 2
 
 ## The idea
 
@@ -20,12 +20,12 @@ The [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-det
 
 ![A yellow box drawn around a potted plant in the live video of an office](images/boxes.webp "The detector's box around the plant, drawn by the camera on the live video")
 
-You could draw boxes with `axoverlay`, like lessons 1 to 3. But the camera has a simpler API made for exactly this: **bbox**. You give it rectangles in fractions of the picture, and the camera draws them in every stream, at every resolution, with no Cairo and no render callback:
+You could draw boxes with Axoverlay 2, like lessons 1 to 3. But the camera has a simpler API made for exactly this: **bbox**. You give it rectangles in fractions of the picture, and the camera draws them in every stream, at every resolution, with no Cairo and no overlay per stream. bbox also works on more cameras: besides ARTPEC-7, -8 and -9, it runs on Ambarella CV25 and CV75 chips, which have no Axoverlay.
 
-| | axoverlay (lessons 1 to 3) | bbox (this lesson) |
+| | Axoverlay 2 (lessons 1 to 3) | bbox (this lesson) |
 | --- | --- | --- |
 | Draws | Anything: text, shapes, graphs | Rectangles, lines and simple shapes |
-| How | Your render callback, with Cairo | A list of shapes you commit |
+| How | Per stream: get a buffer, draw with Cairo, submit | A list of shapes you commit |
 | Coordinates | Pixels in your overlay | Fractions of the picture, 0.0 to 1.0 |
 | Best for | Labels, panels, dashboards | Boxes that follow moving objects |
 
@@ -90,7 +90,7 @@ Open [`app/main.c`](app/main.c). The detector is the computer vision track's, so
 "resources": { "linux": { "user": { "groups": ["video"] } } }
 ```
 
-bbox, like VDO, needs the app to be in the `video` group. Unlike axoverlay it needs no D-Bus permissions.
+bbox, like VDO, needs the app to be in the `video` group. It needs no D-Bus permissions or `overlay` resource.
 
 ### 2. Set up once
 
@@ -140,7 +140,7 @@ When the app stops, it removes its boxes, so none are left frozen on the video.
 
 ## Try it yourself
 
-1. **Labels.** Add an axoverlay overlay that writes each object's name next to its box. bbox uses fractions of the picture; multiply by the overlay's width and height to get axoverlay's pixels.
+1. **Labels.** Add an Axoverlay 2 overlay per stream, as in lesson 1, that writes each object's name next to its box. bbox uses fractions of the picture; multiply by the overlay's width and height to get pixels. A full-picture overlay at 4K is about 33 MB per buffer, so keep it small: for example, a strip along the top with the names.
 2. **Only people.** Draw boxes only for `person`, and use `bbox_style_corners()` for a different look.
 3. **Thicker when sure.** Draw objects above 80% with `bbox_thickness_thick()`.
 4. **Your own model.** Swap in the YOLOv5 model and output parsing from [computer vision lesson 5](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/).

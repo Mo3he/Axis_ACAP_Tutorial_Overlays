@@ -31,7 +31,7 @@
     <div class="kicker"><span class="k">Overlays &middot; Lesson 3</span></div>
     <h1>Graphics on the video</h1>
     <p>Draw a live graph, a gauge and a vector icon with Cairo paths. Shapes that scale to any stream and need no image files.</p>
-    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lesson 2, and an ARTPEC-7, -8 or -9 camera</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -50,7 +50,7 @@
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Text tells people a number; graphics show them at a glance whether it&#39;s normal. This app draws one panel in the bottom-right corner with three things in it:</p>
 <ul>
-<li>a line graph of the CPU load over the last minute</li>
+<li>a line graph of the CPU load average over the last minute</li>
 <li>a thermometer icon</li>
 <li>a gauge for the chip temperature, green when cool and red when hot</li>
 </ul>
@@ -72,12 +72,12 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div></div><p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/03-graphics
 ./build.sh
-cam.sh install build/Overlay_3_Graphics_1_1_0_aarch64.eap
+cam.sh install build/Overlay_3_Graphics_1_1_1_aarch64.eap
 cam.sh start ov_graphics
 cam.sh logs ov_graphics</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/03-graphics
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_3_Graphics_1_1_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_3_Graphics_1_1_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_graphics&quot;
@@ -86,7 +86,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_graphics[3356141]: Graphics ready: CPU load 1.84, temperature 52.0 °C
 ov_graphics[3356141]: Stream 2076 (3840x2160): panel is 1305x432</code></pre></div>
-<p>Watch the panel in the live view for a minute. The graph moves left, one point per second. To make it jump, start an app that keeps the main processor busy, such as the classifier from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/02-classify/">computer vision lesson 2</a> set to run on the CPU (its &quot;Run it on the CPU&quot; exercise). On the DLPU, the classifier hardly changes the CPU load.</p>
+<p>Watch the panel in the live view for a minute. The graph moves left, one point per second. It shows the kernel&#39;s one-minute load average from <code>/proc/loadavg</code>, which changes in steps about every 5 seconds and rises over about a minute, so expect slow ramps, not spikes. To make it rise, start an app that keeps the main processor busy, such as the classifier from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/02-classify/">computer vision lesson 2</a> set to run on the CPU (its &quot;Run it on the CPU&quot; exercise). On the DLPU, the classifier hardly changes the CPU load.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/blob/main/lessons/03-graphics/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
 <h3 id="1-a-minute-of-history"><a class="anchor" href="#1-a-minute-of-history" aria-hidden="true">#</a>1. A minute of history</h3>
@@ -118,7 +118,7 @@ cairo_arc(cr, x, y + h - bulb, bulb, 0, 2 * G_PI);            // the bulb
 cairo_fill(cr);</code></pre></div>
 <p>A white tube and a white circle, then a smaller red tube and circle inside them. Drawn like this, the icon stays sharp at any size and needs no image file in the package.</p>
 <h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
-<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_3_Graphics_legacy_1_0_0_aarch64.eap</code>. <a href="../01-clock/">Lesson 1</a> explains the differences.</p>
+<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_3_Graphics_legacy_1_0_0_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_graphics</code> as the app name; lesson 1 also explains the differences.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A memory graph.</strong> Add a second line, in another color, for memory use from <code>/proc/meminfo</code>.</li>

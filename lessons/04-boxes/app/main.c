@@ -189,7 +189,7 @@ int main(void) {
     size_t num_labels = 0;
     gchar** labels    = load_labels(&num_labels);
 
-    // 1. Load the model, exactly as in lesson 2.
+    // 1. Load the model, exactly as in computer vision lesson 2.
     larodConnection* conn = NULL;
     if (!larodConnect(&conn, &error)) {
         fail("Could not connect to larod", error);

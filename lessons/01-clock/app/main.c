@@ -97,8 +97,13 @@ static void update(Overlay* overlay) {
     draw_clock(cr, overlay->width, overlay->height);
     cairo_destroy(cr);
     cairo_surface_flush(overlay->surface);
-    memcpy(axo_buffer_get_data(buffer, NULL), cairo_image_surface_get_data(overlay->surface),
-           overlay->byte_size);
+    char* data = axo_buffer_get_data(buffer, NULL);
+    if (data && axo_buffer_get_byte_size(buffer) >= overlay->byte_size) {
+        memcpy(data, cairo_image_surface_get_data(overlay->surface), overlay->byte_size);
+    } else {
+        syslog(LOG_WARNING, "Overlay %d: the buffer is missing or too small", overlay->id);
+    }
+    // Submit even when nothing was drawn: that's how the buffer goes back.
     if (!axo_submit_buffer(buffer, NULL, &error)) {
         syslog(LOG_WARNING, "Could not show overlay %d: %s", overlay->id,
                axo_err_get_message(error));
@@ -189,7 +194,12 @@ static gboolean on_stream_event(GIOChannel* channel, GIOCondition condition, gpo
     g_autoptr(GError) error = NULL;
     g_autoptr(VdoMap) event = vdo_stream_get_event(events, &error);
     if (!event) {
-        return G_SOURCE_CONTINUE;  // VDO_ERROR_NO_EVENT: nothing to do
+        if (g_error_matches(error, VDO_ERROR, VDO_ERROR_NO_EVENT)) {
+            return G_SOURCE_CONTINUE;  // woken up, but no event yet
+        }
+        syslog(LOG_ERR, "Could not read a stream event: %s", error->message);
+        g_main_loop_quit(loop);
+        return G_SOURCE_REMOVE;
     }
     unsigned type = vdo_map_get_uint32(event, "event", 0);
     unsigned id   = vdo_map_get_uint32(event, "id", 0);

@@ -61,6 +61,7 @@ typedef struct {
     unsigned width, height;    // the part we draw in
     cairo_surface_t* surface;  // where Cairo draws, copied into the overlay's buffer
     size_t byte_size;          // the whole buffer, including padding
+    unsigned stream_w, stream_h;
 } Overlay;
 
 static GHashTable* overlays;  // stream id -> Overlay
@@ -189,8 +190,13 @@ static void update(Overlay* overlay) {
     draw_panel(cr, overlay->width, overlay->height);
     cairo_destroy(cr);
     cairo_surface_flush(overlay->surface);
-    memcpy(axo_buffer_get_data(buffer, NULL), cairo_image_surface_get_data(overlay->surface),
-           overlay->byte_size);
+    char* data = axo_buffer_get_data(buffer, NULL);
+    if (data && axo_buffer_get_byte_size(buffer) >= overlay->byte_size) {
+        memcpy(data, cairo_image_surface_get_data(overlay->surface), overlay->byte_size);
+    } else {
+        syslog(LOG_WARNING, "Overlay %d: the buffer is missing or too small", overlay->id);
+    }
+    // Submit even when nothing was drawn: that's how the buffer goes back.
     if (!axo_submit_buffer(buffer, NULL, &error)) {
         syslog(LOG_WARNING, "Could not show overlay %d: %s", overlay->id,
                axo_err_get_message(error));
@@ -253,6 +259,8 @@ static void add_overlay(unsigned stream_id, unsigned stream_w, unsigned stream_h
     overlay->height    = height;
     overlay->surface   = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, full_w, full_h);
     overlay->byte_size = (size_t)full_w * full_h * 4;
+    overlay->stream_w  = stream_w;
+    overlay->stream_h  = stream_h;
     g_hash_table_insert(overlays, GUINT_TO_POINTER(stream_id), overlay);
     syslog(LOG_INFO, "Stream %u (%ux%u): panel is %ux%u", stream_id, stream_w, stream_h, width,
            height);
@@ -277,7 +285,12 @@ static gboolean on_stream_event(GIOChannel* channel, GIOCondition condition, gpo
     g_autoptr(GError) error = NULL;
     g_autoptr(VdoMap) event = vdo_stream_get_event(events, &error);
     if (!event) {
-        return G_SOURCE_CONTINUE;  // VDO_ERROR_NO_EVENT: nothing to do
+        if (g_error_matches(error, VDO_ERROR, VDO_ERROR_NO_EVENT)) {
+            return G_SOURCE_CONTINUE;  // woken up, but no event yet
+        }
+        syslog(LOG_ERR, "Could not read a stream event: %s", error->message);
+        g_main_loop_quit(loop);
+        return G_SOURCE_REMOVE;
     }
     unsigned type = vdo_map_get_uint32(event, "event", 0);
     unsigned id   = vdo_map_get_uint32(event, "id", 0);
@@ -341,24 +354,35 @@ static gboolean apply_settings(gpointer user_data) {
     parse_color(color, app.color);
 
     // Move every overlay to the new corner, without creating them again.
+    // Moving isn't always possible: those overlays are made again below.
+    g_autoptr(GArray) failed = g_array_new(FALSE, FALSE, sizeof(guint));
     if (overlays && moved != app.corner) {
         GHashTableIter iter;
-        gpointer value;
+        gpointer key, value;
         g_hash_table_iter_init(&iter, overlays);
-        while (g_hash_table_iter_next(&iter, NULL, &value)) {
+        while (g_hash_table_iter_next(&iter, &key, &value)) {
             Overlay* overlay = value;
             axo_err* error   = NULL;
             axo_props* props = axo_props_new();
             set_corner(props, moved);
             if (!axo_adjust_overlay(overlay->id, props, &error)) {
-                syslog(LOG_WARNING, "Could not move overlay %d: %s", overlay->id,
+                syslog(LOG_INFO, "Could not move overlay %d (%s), making it again", overlay->id,
                        axo_err_get_message(error));
                 axo_err_clear(&error);
+                guint stream_id = GPOINTER_TO_UINT(key);
+                g_array_append_val(failed, stream_id);
             }
             axo_props_free(props);
         }
     }
     app.corner = moved;
+    for (guint i = 0; i < failed->len; i++) {
+        guint stream_id  = g_array_index(failed, guint, i);
+        Overlay* overlay = g_hash_table_lookup(overlays, GUINT_TO_POINTER(stream_id));
+        unsigned w = overlay->stream_w, h = overlay->stream_h;
+        g_hash_table_remove(overlays, GUINT_TO_POINTER(stream_id));
+        add_overlay(stream_id, w, h);
+    }
     if (overlays) {
         update_all();
     }

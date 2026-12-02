@@ -31,7 +31,7 @@
     <div class="kicker"><span class="k">Overlays &middot; Lesson 1</span></div>
     <h1>A clock on the video</h1>
     <p>Draw your own text on the live video with Axoverlay 2 and Cairo, and keep it up to date. The basis of every overlay app.</p>
-    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Foundations lessons 0 to 3, and an ARTPEC-7, -8 or -9 camera</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -115,14 +115,14 @@
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays.git
 cd Axis_ACAP_Tutorial_Overlays/lessons/01-clock
 ./build.sh
-cam.sh install build/Overlay_1_Clock_1_1_0_aarch64.eap
+cam.sh install build/Overlay_1_Clock_1_1_1_aarch64.eap
 cam.sh start ov_clock
 cam.sh logs ov_clock</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays.git
 cd Axis_ACAP_Tutorial_Overlays/lessons/01-clock
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_1_Clock_1_1_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_1_Clock_1_1_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_clock&quot;
@@ -161,7 +161,7 @@ axo_props_set_anchor_point(props, 1.0, 0.0);    // the overlay&#39;s own top-rig
 axo_match_stream_id(match, stream_id);
 int id = axo_create_overlay(props, match, &amp;error);</code></pre></div>
 <ul>
-<li>The size is a fraction of <strong>this stream&#39;s</strong> size, so the clock looks the same in a small preview and in 4K.</li>
+<li>The size is a fraction of <strong>this stream&#39;s</strong> size, so the clock looks the same in a small preview and in 4K. That holds for wide streams; on a tall, rotated stream (portrait or corridor format) the text is wider than the box.</li>
 <li>The overlay system needs widths and heights the hardware likes. <code>axo_get_aligned_size()</code> rounds them up; the app draws in the size it asked for, and the extra pixels stay transparent.</li>
 <li><code>ARGB32</code> gives every pixel a full color and its own transparency.</li>
 <li><strong>Position</strong> is measured from the stream&#39;s center: -1 is the left or top edge, 1 the right or bottom edge. The <strong>anchor point</strong> says which point of the overlay goes there, from 0 to 1 across it. So (1, -1) with anchor (1, 0) puts the overlay&#39;s top-right corner in the stream&#39;s top-right corner.</li>
@@ -175,7 +175,7 @@ draw_clock(cr, overlay-&gt;width, overlay-&gt;height);
 memcpy(axo_buffer_get_data(buffer, NULL), cairo_image_surface_get_data(overlay-&gt;surface),
        overlay-&gt;byte_size);
 axo_submit_buffer(buffer, NULL, &amp;error);</code></pre></div>
-<p>Each overlay has two buffers by default, so the app can draw the next picture while the video shows the last one. Overlay buffers are device memory, which the processor writes to slowly, so the app draws in an ordinary Cairo surface first and copies the result over in one go. If no buffer is free right now (<code>AXO_ERR_WAIT</code>), the app skips this update; the next one catches up.</p>
+<p>Each overlay has two buffers by default, so the app can draw the next picture while the video shows the last one. Overlay buffers are device memory, which the processor writes to slowly, so the app draws in an ordinary Cairo surface first and copies the result over in one go. If no buffer becomes free in time (<code>AXO_ERR_WAIT</code>), the app skips this update; the next one catches up. If the buffer it gets has no data or is too small, the app logs a warning and submits it anyway: submitting is how a buffer goes back to the overlay system.</p>
 <p>In <code>draw_clock()</code>, every size is a fraction of the overlay&#39;s width and height:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
 cairo_set_source_rgba(cr, 0, 0, 0, 0);
@@ -196,10 +196,13 @@ cairo_show_text(cr, text);             // the time, in white</code></pre></div>
 <p>Before Axoverlay 2, apps used <strong>axoverlay</strong> (<code>axoverlay.h</code>). Axis has deprecated it since AXIS OS 12.11 and recommends Axoverlay 2 for new apps, but you&#39;ll still find it in older code and examples, and it still works. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s clock written with it, ready to build and compare:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd legacy
 ./build.sh</code></pre></div>
-<p>Then install it:</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh install build/Overlay_1_Clock_legacy_1_0_0_aarch64.eap</code></pre></div>
+<p>Then install and start it:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh install build/Overlay_1_Clock_legacy_1_0_0_aarch64.eap
+cam.sh start ov_clock</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_1_Clock_legacy_1_0_0_aarch64.eap \
-  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;</code></pre></div>
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_clock&quot;</code></pre></div>
 </div></div><p>It has the same <code>appName</code>, so it replaces the Axoverlay 2 version on the camera. The main differences:</p>
 <table>
 <thead>
@@ -250,6 +253,8 @@ cairo_show_text(cr, text);             // the time, in white</code></pre></div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Could not start Axoverlay 2</code></summary><p>Check that the manifest has the <code>overlay</code> resource above, and that the camera has AXIS OS 12.10 up to 13.</p>
+</details><details>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The camera has AXIS OS 11, which is older than Axoverlay 2. Use the legacy version of this lesson instead (see <em>The older axoverlay API</em> above), or upgrade AXIS OS to 12.10 or newer.</p>
 </details><details>
 <summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary><p>The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. <code>cam.sh info</code> shows your chip as <code>Soc</code>. The app can&#39;t run on this camera, but <a href="../04-boxes/">lesson 4</a> can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.</p>
 </details><details>

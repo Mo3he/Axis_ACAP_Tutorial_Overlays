@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Lessons 1 to 3 (1.1.1) check each overlay buffer before drawing into it, stop cleanly if VDO's stream events fail, and lesson 2 makes an overlay again when it can't be moved.
+- Lesson 4 describes Axoverlay 2, not the old API, and explains why it also runs on Ambarella CV25 and CV75 cameras.
+- The chip requirement (ARTPEC-7, -8 or -9 for lessons 1 to 3) is in every "what you need" list, and on AXIS OS 11 the lessons point to the legacy versions, which were tested on ARTPEC-7 with AXIS OS 11.11.
+- The legacy sections say how to install and start the legacy apps; lesson 3 explains that the graph shows the one-minute load average.
+
 ## 1.1.0
 
 - Lessons 1 to 3 now use **Axoverlay 2**, which replaces the axoverlay API Axis deprecated in AXIS OS 12.11. Each app makes one overlay per video stream; lesson 2 moves overlays with `axo_adjust_overlay()`. The apps are version 1.1.0.

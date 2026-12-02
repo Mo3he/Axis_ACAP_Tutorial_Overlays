@@ -2,7 +2,7 @@
 title: Graphics on the video
 summary: Draw a live graph, a gauge and a vector icon with Cairo paths. Shapes that scale to any stream and need no image files.
 time: 30 minutes
-needs: Lesson 2
+needs: Lesson 2, and an ARTPEC-7, -8 or -9 camera
 code: yes
 ---
 
@@ -19,7 +19,7 @@ code: yes
 
 Text tells people a number; graphics show them at a glance whether it's normal. This app draws one panel in the bottom-right corner with three things in it:
 
-- a line graph of the CPU load over the last minute
+- a line graph of the CPU load average over the last minute
 - a thermometer icon
 - a gauge for the chip temperature, green when cool and red when hot
 
@@ -61,7 +61,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/03-graphics
 ./build.sh
-cam.sh install build/Overlay_3_Graphics_1_1_0_aarch64.eap
+cam.sh install build/Overlay_3_Graphics_1_1_1_aarch64.eap
 cam.sh start ov_graphics
 cam.sh logs ov_graphics
 ```
@@ -71,7 +71,7 @@ cam.sh logs ov_graphics
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/03-graphics
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_3_Graphics_1_1_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_3_Graphics_1_1_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_graphics"
@@ -87,7 +87,7 @@ ov_graphics[3356141]: Graphics ready: CPU load 1.84, temperature 52.0 °C
 ov_graphics[3356141]: Stream 2076 (3840x2160): panel is 1305x432
 ```
 
-Watch the panel in the live view for a minute. The graph moves left, one point per second. To make it jump, start an app that keeps the main processor busy, such as the classifier from [computer vision lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/02-classify/) set to run on the CPU (its "Run it on the CPU" exercise). On the DLPU, the classifier hardly changes the CPU load.
+Watch the panel in the live view for a minute. The graph moves left, one point per second. It shows the kernel's one-minute load average from `/proc/loadavg`, which changes in steps about every 5 seconds and rises over about a minute, so expect slow ramps, not spikes. To make it rise, start an app that keeps the main processor busy, such as the classifier from [computer vision lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/02-classify/) set to run on the CPU (its "Run it on the CPU" exercise). On the DLPU, the classifier hardly changes the CPU load.
 
 ## How the code works
 
@@ -143,7 +143,7 @@ A white tube and a white circle, then a smaller red tube and circle inside them.
 
 ## The older axoverlay API
 
-The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it installs as `Overlay_3_Graphics_legacy_1_0_0_aarch64.eap`. [Lesson 1](../01-clock/README.md) explains the differences.
+The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it installs as `Overlay_3_Graphics_legacy_1_0_0_aarch64.eap`. Install and start it the same way as [lesson 1's legacy clock](../01-clock/README.md#the-older-axoverlay-api), with `ov_graphics` as the app name; lesson 1 also explains the differences.
 
 ## Try it yourself
 

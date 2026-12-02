@@ -44,17 +44,17 @@
 <ul>
 <li>How the <strong>Bounding Box API</strong> draws boxes on the live video, in step with it</li>
 <li>How to give the detector the <strong>whole</strong> picture, so its boxes line up with the video</li>
-<li>Why boxes belong in <code>bbox</code>, and text and graphics in <code>axoverlay</code></li>
+<li>Why boxes belong in <code>bbox</code>, and text and graphics in Axoverlay 2</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>The <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/">computer vision track</a> built a detector that logs what it finds. This app runs the same detector and draws a box around each object, on the video, many times a second.</p>
 <figure><img src="images/boxes.webp?v=fdda740625" alt="A yellow box drawn around a potted plant in the live video of an office" loading="lazy"><figcaption>The detector&#39;s box around the plant, drawn by the camera on the live video</figcaption></figure>
-<p>You could draw boxes with <code>axoverlay</code>, like lessons 1 to 3. But the camera has a simpler API made for exactly this: <strong>bbox</strong>. You give it rectangles in fractions of the picture, and the camera draws them in every stream, at every resolution, with no Cairo and no render callback:</p>
+<p>You could draw boxes with Axoverlay 2, like lessons 1 to 3. But the camera has a simpler API made for exactly this: <strong>bbox</strong>. You give it rectangles in fractions of the picture, and the camera draws them in every stream, at every resolution, with no Cairo and no overlay per stream. bbox also works on more cameras: besides ARTPEC-7, -8 and -9, it runs on Ambarella CV25 and CV75 chips, which have no Axoverlay.</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>axoverlay (lessons 1 to 3)</th>
+<th>Axoverlay 2 (lessons 1 to 3)</th>
 <th>bbox (this lesson)</th>
 </tr>
 </thead>
@@ -65,7 +65,7 @@
 </tr>
 <tr>
 <td>How</td>
-<td>Your render callback, with Cairo</td>
+<td>Per stream: get a buffer, draw with Cairo, submit</td>
 <td>A list of shapes you commit</td>
 </tr>
 <tr>
@@ -111,7 +111,7 @@ ov_boxes[558385]: [110.9 ms] 1 object: potted plant 72% at x 0.27-0.47 y 0.14-0.
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/blob/main/lessons/04-boxes/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. The detector is the computer vision track&#39;s, so only the new parts are marked <code>NEW</code>.</p>
 <h3 id="1-permission"><a class="anchor" href="#1-permission" aria-hidden="true">#</a>1. Permission</h3>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;resources&quot;: { &quot;linux&quot;: { &quot;user&quot;: { &quot;groups&quot;: [&quot;video&quot;] } } }</code></pre></div>
-<p>bbox, like VDO, needs the app to be in the <code>video</code> group. Unlike axoverlay it needs no D-Bus permissions.</p>
+<p>bbox, like VDO, needs the app to be in the <code>video</code> group. It needs no D-Bus permissions or <code>overlay</code> resource.</p>
 <h3 id="2-set-up-once"><a class="anchor" href="#2-set-up-once" aria-hidden="true">#</a>2. Set up once</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>bbox_t* boxes = bbox_view_new(1);          // video channel 1
 bbox_coordinates_frame_normalized(boxes);  // (0, 0) top-left, (1, 1) bottom-right
@@ -140,7 +140,7 @@ bbox_destroy(boxes);</code></pre></div>
 <p>When the app stops, it removes its boxes, so none are left frozen on the video.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
-<li><strong>Labels.</strong> Add an axoverlay overlay that writes each object&#39;s name next to its box. bbox uses fractions of the picture; multiply by the overlay&#39;s width and height to get axoverlay&#39;s pixels.</li>
+<li><strong>Labels.</strong> Add an Axoverlay 2 overlay per stream, as in lesson 1, that writes each object&#39;s name next to its box. bbox uses fractions of the picture; multiply by the overlay&#39;s width and height to get pixels. A full-picture overlay at 4K is about 33 MB per buffer, so keep it small: for example, a strip along the top with the names.</li>
 <li><strong>Only people.</strong> Draw boxes only for <code>person</code>, and use <code>bbox_style_corners()</code> for a different look.</li>
 <li><strong>Thicker when sure.</strong> Draw objects above 80% with <code>bbox_thickness_thick()</code>.</li>
 <li><strong>Your own model.</strong> Swap in the YOLOv5 model and output parsing from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/">computer vision lesson 5</a>.</li>

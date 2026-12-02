@@ -2,7 +2,7 @@
 title: A clock on the video
 summary: Draw your own text on the live video with Axoverlay 2 and Cairo, and keep it up to date. The basis of every overlay app.
 time: 30 minutes
-needs: Foundations lessons 0 to 3
+needs: Foundations lessons 0 to 3, and an ARTPEC-7, -8 or -9 camera
 code: yes
 ---
 
@@ -53,7 +53,7 @@ cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays.git
 cd Axis_ACAP_Tutorial_Overlays/lessons/01-clock
 ./build.sh
-cam.sh install build/Overlay_1_Clock_1_1_0_aarch64.eap
+cam.sh install build/Overlay_1_Clock_1_1_1_aarch64.eap
 cam.sh start ov_clock
 cam.sh logs ov_clock
 ```
@@ -65,7 +65,7 @@ cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays.git
 cd Axis_ACAP_Tutorial_Overlays/lessons/01-clock
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_1_1_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_1_1_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_clock"
@@ -127,7 +127,7 @@ axo_match_stream_id(match, stream_id);
 int id = axo_create_overlay(props, match, &error);
 ```
 
-- The size is a fraction of **this stream's** size, so the clock looks the same in a small preview and in 4K.
+- The size is a fraction of **this stream's** size, so the clock looks the same in a small preview and in 4K. That holds for wide streams; on a tall, rotated stream (portrait or corridor format) the text is wider than the box.
 - The overlay system needs widths and heights the hardware likes. `axo_get_aligned_size()` rounds them up; the app draws in the size it asked for, and the extra pixels stay transparent.
 - `ARGB32` gives every pixel a full color and its own transparency.
 - **Position** is measured from the stream's center: -1 is the left or top edge, 1 the right or bottom edge. The **anchor point** says which point of the overlay goes there, from 0 to 1 across it. So (1, -1) with anchor (1, 0) puts the overlay's top-right corner in the stream's top-right corner.
@@ -146,7 +146,7 @@ memcpy(axo_buffer_get_data(buffer, NULL), cairo_image_surface_get_data(overlay->
 axo_submit_buffer(buffer, NULL, &error);
 ```
 
-Each overlay has two buffers by default, so the app can draw the next picture while the video shows the last one. Overlay buffers are device memory, which the processor writes to slowly, so the app draws in an ordinary Cairo surface first and copies the result over in one go. If no buffer is free right now (`AXO_ERR_WAIT`), the app skips this update; the next one catches up.
+Each overlay has two buffers by default, so the app can draw the next picture while the video shows the last one. Overlay buffers are device memory, which the processor writes to slowly, so the app draws in an ordinary Cairo surface first and copies the result over in one go. If no buffer becomes free in time (`AXO_ERR_WAIT`), the app skips this update; the next one catches up. If the buffer it gets has no data or is too small, the app logs a warning and submits it anyway: submitting is how a buffer goes back to the overlay system.
 
 In `draw_clock()`, every size is a fraction of the overlay's width and height:
 
@@ -188,13 +188,14 @@ cd legacy
 ./build.sh
 ```
 
-Then install it:
+Then install and start it:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
 cam.sh install build/Overlay_1_Clock_legacy_1_0_0_aarch64.eap
+cam.sh start ov_clock
 ```
 
 ### curl
@@ -202,6 +203,8 @@ cam.sh install build/Overlay_1_Clock_legacy_1_0_0_aarch64.eap
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_legacy_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_clock"
 ```
 <!-- /tabs -->
 
@@ -229,6 +232,13 @@ It has the same `appName`, so it replaces the Axoverlay 2 version on the camera.
 <summary><code>Could not start Axoverlay 2</code></summary>
 
 Check that the manifest has the `overlay` resource above, and that the camera has AXIS OS 12.10 up to 13.
+
+</details>
+
+<details>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary>
+
+The camera has AXIS OS 11, which is older than Axoverlay 2. Use the legacy version of this lesson instead (see *The older axoverlay API* above), or upgrade AXIS OS to 12.10 or newer.
 
 </details>
 
