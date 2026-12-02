@@ -21,14 +21,7 @@ An **overlay** is a small, mostly transparent picture that the camera blends int
 
 Your app never touches the video itself. It asks the camera's overlay service for a picture of a certain size in a certain place, and the service calls your app back whenever it needs the picture drawn:
 
-```sequence
-App [ov_clock] | Overlay service [in the camera] | Video [every stream]
-App -> Overlay service: `axoverlay_create_overlay()`: 416x80, top right
-App -> Overlay service: `axoverlay_redraw()`, once a second
-Overlay service -> App: render callback, with a Cairo context
-App: draws the box and the time
-Overlay service -> Video: blends the picture into each frame
-```
+![Inside the camera: your app asks the overlay service for an overlay and to redraw it every second; the service calls the app back to draw with Cairo, and blends the picture into every stream](images/how-it-works.webp)
 
 **Cairo** is a 2D drawing library: you set a color, describe a shape (a rectangle, an arc, some text) and fill it. The overlay service hands your render callback a Cairo "context" that draws straight into the overlay's picture.
 

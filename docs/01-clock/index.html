@@ -50,7 +50,44 @@
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>An <strong>overlay</strong> is a small, mostly transparent picture that the camera blends into the video. It appears in the live view, in recordings and in every stream, at every resolution. The camera already uses overlays for its own date and time text.</p>
 <p>Your app never touches the video itself. It asks the camera&#39;s overlay service for a picture of a certain size in a certain place, and the service calls your app back whenever it needs the picture drawn:</p>
-<figure class="seq" style="--lanes:3" role="img" aria-label="1. App to Overlay service: axoverlay_create_overlay(): 416x80, top right 2. App to Overlay service: axoverlay_redraw(), once a second 3. Overlay service to App: render callback, with a Cairo context 4. App: draws the box and the time 5. Overlay service to Video: blends the picture into each frame"><div class="seq-grid" style="background:linear-gradient(var(--border), var(--border)) calc(0.16666666666666666 * 100% - 1px) 0 / 2px 100% no-repeat, linear-gradient(var(--border), var(--border)) calc(0.5 * 100% - 1px) 0 / 2px 100% no-repeat, linear-gradient(var(--border), var(--border)) calc(0.8333333333333334 * 100% - 1px) 0 / 2px 100% no-repeat"><div class="seq-lane" style="grid-column:1">App<small>ov_clock</small></div><div class="seq-lane" style="grid-column:2">Overlay service<small>in the camera</small></div><div class="seq-lane" style="grid-column:3">Video<small>every stream</small></div><div class="seq-msg right" style="grid-column:1 / 3;--span:2"><div class="seq-label"><span class="seq-num">1</span><span><code>axoverlay_create_overlay()</code>: 416x80, top right</span></div><div class="seq-arrow"></div></div><div class="seq-msg right" style="grid-column:1 / 3;--span:2"><div class="seq-label"><span class="seq-num">2</span><span><code>axoverlay_redraw()</code>, once a second</span></div><div class="seq-arrow"></div></div><div class="seq-msg left" style="grid-column:1 / 3;--span:2"><div class="seq-label"><span class="seq-num">3</span><span>render callback, with a Cairo context</span></div><div class="seq-arrow"></div></div><div class="seq-note" style="grid-column:1"><span class="seq-num">4</span><span>draws the box and the time</span></div><div class="seq-msg right" style="grid-column:2 / 4;--span:2"><div class="seq-label"><span class="seq-num">5</span><span>blends the picture into each frame</span></div><div class="seq-arrow"></div></div></div></figure>
+<p><figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 280" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera: your app asks the overlay service for an overlay and to redraw it once a second; the service calls your app back to draw with Cairo, then blends the picture into every stream.">
+  
+  <defs>
+    <marker id="hc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="hc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="860" height="256" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+
+  <rect class="box" x="30" y="70" width="166" height="170" rx="12"/>
+  <text class="t" x="113" y="112" text-anchor="middle">Your app</text>
+  <text class="s c" x="113" y="136" text-anchor="middle">ov_clock</text>
+  <text class="s" x="113" y="176" text-anchor="middle">draws the box and</text>
+  <text class="s" x="113" y="194" text-anchor="middle">the time with Cairo</text>
+
+  <rect class="box" x="370" y="70" width="190" height="170" rx="12"/>
+  <text class="t" x="465" y="112" text-anchor="middle">Overlay service</text>
+  <text class="s" x="465" y="136" text-anchor="middle">keeps your picture,</text>
+  <text class="s" x="465" y="154" text-anchor="middle">416x80, top right</text>
+
+  <rect class="box" x="690" y="70" width="160" height="170" rx="12"/>
+  <text class="t" x="770" y="112" text-anchor="middle">Every stream</text>
+  <text class="s" x="770" y="136" text-anchor="middle">live view,</text>
+  <text class="s" x="770" y="154" text-anchor="middle">recordings, apps</text>
+
+  <path class="route-page" d="M196 120 H368" marker-end="url(#hc1)"/>
+  <text class="s page-text" x="282" y="98" text-anchor="middle">1. create, then</text>
+  <text class="s page-text" x="282" y="114" text-anchor="middle">redraw every second</text>
+
+  <path class="route-api" d="M370 190 H198" marker-end="url(#hc2)"/>
+  <text class="s api-text" x="282" y="214" text-anchor="middle">2. "draw now":</text>
+  <text class="s api-text" x="282" y="230" text-anchor="middle">render callback</text>
+
+  <path class="route-page" d="M560 155 H688" marker-end="url(#hc1)"/>
+  <text class="s page-text" x="624" y="133" text-anchor="middle">3. blended into</text>
+  <text class="s page-text" x="624" y="149" text-anchor="middle">every frame</text>
+</svg>
+</figure></p>
 <p><strong>Cairo</strong> is a 2D drawing library: you set a color, describe a shape (a rectangle, an arc, some text) and fill it. The overlay service hands your render callback a Cairo &quot;context&quot; that draws straight into the overlay&#39;s picture.</p>
 <p><figure><img src="images/clock.webp?v=a478d722d2" alt="A dark rounded box with the current time in the top-right corner of the video" loading="lazy"><figcaption>The clock in the corner of the live video</figcaption></figure></p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
