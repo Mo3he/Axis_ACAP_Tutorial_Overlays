@@ -1,6 +1,6 @@
 # Third-party notices
 
-The lesson packages (`.eap`) contain code from this repository and, in lesson 4, a pre-trained model with its labels file. They link at run time against libraries that are part of AXIS OS (GLib, Cairo, axoverlay, bbox, VDO, larod, axparameter), which are not distributed here.
+The lesson packages (`.eap`) contain code from this repository and, in lesson 4, a pre-trained model with its labels file. They link at run time against libraries that are part of AXIS OS (GLib, Cairo, Axoverlay 2, the legacy axoverlay, bbox, VDO, larod, axparameter), which are not distributed here.
 
 ## Model and labels in lesson 4's package
 
@@ -26,4 +26,4 @@ Downloaded by the lesson's `Dockerfile` from a pinned commit of [google-coral/te
 
 ## References
 
-The lesson code was written for this tutorial. The axoverlay and Bounding Box patterns follow the [ACAP Native SDK examples](https://github.com/AxisCommunications/acap-native-sdk-examples) (Apache-2.0), which are recommended further reading.
+The lesson code was written for this tutorial. The Axoverlay 2, axoverlay and Bounding Box patterns follow the [ACAP Native SDK examples](https://github.com/AxisCommunications/acap-native-sdk-examples) (Apache-2.0), which are recommended further reading.

@@ -1,4 +1,4 @@
-# Overlays 1: a live clock drawn on the video with axoverlay and Cairo.
+# Overlays 1: a live clock drawn on the video with Axoverlay 2 and Cairo.
 # Build it with ./build.sh in this folder, or with the two commands in the lesson.
 ARG ARCH=aarch64
 ARG SDK_VERSION=12.10.0

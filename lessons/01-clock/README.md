@@ -1,8 +1,8 @@
 ---
 title: A clock on the video
-summary: Draw your own text on the live video with axoverlay and Cairo, and keep it up to date. The basis of every overlay app.
+summary: Draw your own text on the live video with Axoverlay 2 and Cairo, and keep it up to date. The basis of every overlay app.
 time: 30 minutes
-needs: ACAP Foundations
+needs: Foundations lessons 0 to 3
 code: yes
 ---
 
@@ -11,34 +11,49 @@ code: yes
 ## What you'll learn
 
 - What an **overlay** is, and how the camera blends it into every stream
-- How **axoverlay** asks your app to draw, and **Cairo** does the drawing
-- How to size and place an overlay so it looks the same on any camera
+- How **Axoverlay 2** gives your app an overlay for each video stream, and **Cairo** does the drawing
+- How to size and place an overlay so it looks right in any stream
 - How to redraw it when something changes
+- How the older, deprecated **axoverlay** API differs, if you meet it in existing code
 
 ## The idea
 
 An **overlay** is a small, mostly transparent picture that the camera blends into the video. It appears in the live view, in recordings and in every stream, at every resolution. The camera already uses overlays for its own date and time text.
 
-Your app never touches the video itself. It asks the camera's overlay service for a picture of a certain size in a certain place, and the service calls your app back whenever it needs the picture drawn:
+Your app never touches the video itself. It works with two camera services:
 
-![Inside the camera: your app asks the overlay service for an overlay and to redraw it every second; the service calls the app back to draw with Cairo, and blends the picture into every stream](images/how-it-works.webp)
+- **VDO**, the video system, tells the app whenever a video stream starts or stops: someone opens the live view, a recording starts, another app asks for video.
+- The **overlay service** gives the app an overlay for each of those streams. Whenever the app wants to change the picture, it asks for a free buffer, draws into it and hands it back.
 
-**Cairo** is a 2D drawing library: you set a color, describe a shape (a rectangle, an arc, some text) and fill it. The overlay service hands your render callback a Cairo "context" that draws straight into the overlay's picture.
+![Inside the camera: VDO tells your app when a stream starts; the app creates an overlay for it, and every second draws a new picture and submits it; the overlay service blends it into the stream](images/how-it-works.webp)
+
+**Cairo** is a 2D drawing library: you set a color, describe a shape (a rectangle, an arc, some text) and fill it. The app draws with Cairo, then copies the result into the overlay's buffer.
 
 ![A dark rounded box with the current time in the top-right corner of the video](images/clock.webp "The clock in the corner of the live video")
 
 ## Build, install and run
 
-If you haven't done the [ACAP Foundations](https://axis.mohome.net/Axis_ACAP_Tutorials/) yet, do lessons 0 and 1 there first: they set up Docker or Podman, `camera.env` and `cam.sh`. Then get this track's code and build the lesson:
+This track builds on the [ACAP Foundations](https://axis.mohome.net/Axis_ACAP_Tutorials/): do lessons 0 to 3 there first (lesson 5, debugging, is recommended too). They set up Docker or Podman, `camera.env` and `cam.sh`, and teach settings and events.
+
+Open a terminal and load your camera settings, so `cam.sh` works:
+
+```sh
+source ~/acap/Axis_ACAP_Tutorials/camera.env
+```
+
+Every `cam.sh` command prints the `curl` request it sends to the camera's VAPIX API; [Foundations lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/) lists them all.
+
+Then get this track's code next to the Foundations, in `~/acap`, and build the lesson:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
+cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays.git
 cd Axis_ACAP_Tutorial_Overlays/lessons/01-clock
 ./build.sh
-cam.sh install build/Overlay_1_Clock_1_0_0_aarch64.eap
+cam.sh install build/Overlay_1_Clock_1_1_0_aarch64.eap
 cam.sh start ov_clock
 cam.sh logs ov_clock
 ```
@@ -46,10 +61,11 @@ cam.sh logs ov_clock
 ### curl
 
 ```sh
+cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays.git
 cd Axis_ACAP_Tutorial_Overlays/lessons/01-clock
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_1_1_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_clock"
@@ -58,63 +74,81 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-`cam.sh` comes from the Foundations repository. If your new terminal doesn't find it, run `source camera.env` in the `Axis_ACAP_Tutorials` folder first. Each `cam.sh` command prints the `curl` request it sends to the camera's VAPIX API; [Foundations lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/) lists them all.
-
 ## What you should see
 
 ```text
-ov_clock[559042]: Clock overlay 416x80 on a 1920x1080 camera
-ov_clock[559042]: Stream 1920x1080 (rotation 0): clock is 416x80
+ov_clock[3321114]: Clock ready: one overlay for each video stream
+ov_clock[3321114]: Stream 2076 (3840x2160): clock is 844x183
+ov_clock[3321114]: Stream 2091 (3840x2160): clock is 844x183
 ```
 
-Open the camera's live view: the clock is in the top-right corner, ticking. The second line appears each time a stream starts, such as when you open the live view.
+Open the camera's live view: the clock is in the top-right corner, ticking. A `Stream` line appears for every stream that starts, such as when you open the live view; the numbers are the stream's own ID and size. This ARTPEC-9 test camera streams in 4K, so the clock is 844 pixels wide.
 
 ## How the code works
 
 Open [`app/main.c`](app/main.c).
 
-### 1. Permission to use the overlay service
-
-The overlay service is reached over **D-Bus**, the camera's internal message system. An app may only call the D-Bus services its manifest lists:
+### 1. Permission to draw overlays
 
 ```json
 "resources": {
-  "dbus": {
-    "requiredMethods": ["com.axis.Graphics2.*", "com.axis.Overlay2.*"]
-  }
+  "overlay": { "enabled": true, "required": true }
 }
 ```
 
-### 2. Connect, and say how you'll draw
+This asks the camera for access to the overlay service. With `required: true`, installing fails on a device that has no overlays, such as a speaker.
+
+### 2. Connect, and listen for streams
 
 ```c
-axoverlay_init_axoverlay_settings(&settings);
-settings.render_callback     = render;
-settings.adjustment_callback = adjust;
-settings.backend             = AXOVERLAY_CAIRO_IMAGE_BACKEND;
-axoverlay_init(&settings, &error);
+axo_start(NULL, &axo_error);
+
+events = vdo_stream_get(0, &error);              // stream 0: news about all streams
+vdo_map_set_string(filter, "filter", "overlay"); // only streams that show overlays
+vdo_stream_attach(events, filter, &error);
+fd = vdo_stream_get_event_fd(events, &error);
+g_io_add_watch(channel, G_IO_IN | ..., on_stream_event, loop);
 ```
 
-`render` is called to draw, and `adjust` when a stream starts or changes. The Cairo backend means the app draws with Cairo.
+`axo_start()` connects to the overlay service. Stream 0 is a special VDO stream that never carries video: it reports other streams starting and stopping. The filter skips streams that never show overlays, such as the small frames an AI app reads. `g_io_add_watch()` makes the GLib main loop call `on_stream_event()` whenever VDO has news.
 
-### 3. Ask for an overlay
+### 3. One overlay per stream
 
 ```c
-gint max_w = axoverlay_get_max_resolution_width(1, &error);
-...
-data.postype    = AXOVERLAY_TOP_RIGHT;
-data.width      = (gint)(max_w * WIDTH_FRACTION) / 16 * 16;
-data.height     = (gint)(max_h * HEIGHT_FRACTION) / 16 * 16;
-data.colorspace = AXOVERLAY_COLORSPACE_ARGB32;
-overlay_id      = axoverlay_create_overlay(&data, NULL, &error);
+unsigned width  = stream_w * WIDTH_FRACTION;    // 22% of the stream's width
+unsigned height = stream_h * HEIGHT_FRACTION;
+axo_get_aligned_size(AXO_FORMAT_ARGB32, width, height, &full_w, &full_h, &error);
+
+axo_props_set_format(props, AXO_FORMAT_ARGB32);
+axo_props_set_size(props, full_w, full_h);
+axo_props_set_position(props, 1.0, -1.0);       // the stream's top-right corner
+axo_props_set_anchor_point(props, 1.0, 0.0);    // the overlay's own top-right corner
+axo_match_stream_id(match, stream_id);
+int id = axo_create_overlay(props, match, &error);
 ```
 
-- The size is for the camera's **largest** picture, here 22% of its width. The service scales it down for smaller streams, so the clock looks the same in all of them, and on a 4K camera too.
-- Widths and heights must be **multiples of 16**: `/ 16 * 16` rounds down.
+- The size is a fraction of **this stream's** size, so the clock looks the same in a small preview and in 4K.
+- The overlay system needs widths and heights the hardware likes. `axo_get_aligned_size()` rounds them up; the app draws in the size it asked for, and the extra pixels stay transparent.
 - `ARGB32` gives every pixel a full color and its own transparency.
-- `AXOVERLAY_TOP_RIGHT` pins it to a corner. The other choices are the other three corners, or your own position.
+- **Position** is measured from the stream's center: -1 is the left or top edge, 1 the right or bottom edge. The **anchor point** says which point of the overlay goes there, from 0 to 1 across it. So (1, -1) with anchor (1, 0) puts the overlay's top-right corner in the stream's top-right corner.
 
-### 4. Draw
+When a stream stops, the app removes its overlay (`axo_remove_overlay()`).
+
+### 4. Draw, then hand it over
+
+```c
+axo_buffer* buffer = axo_get_buffer(overlay->id, NULL, &error);
+cairo_t* cr = cairo_create(overlay->surface);
+draw_clock(cr, overlay->width, overlay->height);
+...
+memcpy(axo_buffer_get_data(buffer, NULL), cairo_image_surface_get_data(overlay->surface),
+       overlay->byte_size);
+axo_submit_buffer(buffer, NULL, &error);
+```
+
+Each overlay has two buffers by default, so the app can draw the next picture while the video shows the last one. Overlay buffers are device memory, which the processor writes to slowly, so the app draws in an ordinary Cairo surface first and copies the result over in one go. If no buffer is free right now (`AXO_ERR_WAIT`), the app skips this update; the next one catches up.
+
+In `draw_clock()`, every size is a fraction of the overlay's width and height:
 
 ```c
 cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
@@ -124,11 +158,10 @@ cairo_paint(cr);                       // clear to fully transparent
 cairo_set_source_rgba(cr, 0, 0, 0, 0.55);
 cairo_fill(cr);                        // the dark box, 55% opaque
 ...
-cairo_set_font_size(cr, (y1 - y0) * 0.65);
 cairo_show_text(cr, text);             // the time, in white
 ```
 
-The picture keeps what you drew last time, so each render starts by painting it fully transparent. Every size is a fraction of the overlay's `width` and `height`, which is what lets the service scale it.
+The surface keeps what you drew last time, so each picture starts by painting it fully transparent.
 
 ### 5. Redraw when the time changes
 
@@ -136,7 +169,7 @@ The picture keeps what you drew last time, so each render starts by painting it 
 g_timeout_add(200, tick, NULL);
 ```
 
-Five times a second, `tick()` checks the clock, and only when the second has changed does it call `axoverlay_redraw()`. Checking often keeps the clock within a fifth of a second of the real time, while drawing only once a second keeps the work small.
+Five times a second, `tick()` checks the clock, and only when the second has changed does it draw a new picture for every overlay. Checking often keeps the clock within a fifth of a second of the real time, while drawing only once a second keeps the work small.
 
 ### 6. Fonts need somewhere to write
 
@@ -146,26 +179,70 @@ setenv("XDG_CACHE_HOME", "/usr/local/packages/" APP_NAME "/localdata", 1);
 
 Cairo finds fonts with **fontconfig**, which keeps a cache. An app may only write in its own `localdata` folder, so the cache goes there.
 
+## The older axoverlay API
+
+Before Axoverlay 2, apps used **axoverlay** (`axoverlay.h`). Axis has deprecated it since AXIS OS 12.11 and recommends Axoverlay 2 for new apps, but you'll still find it in older code and examples, and it still works. The [`legacy/`](legacy/) folder has this lesson's clock written with it, ready to build and compare:
+
+```sh
+cd legacy
+./build.sh
+```
+
+Then install it:
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cam.sh install build/Overlay_1_Clock_legacy_1_0_0_aarch64.eap
+```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_legacy_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+```
+<!-- /tabs -->
+
+It has the same `appName`, so it replaces the Axoverlay 2 version on the camera. The main differences:
+
+| | axoverlay (legacy) | Axoverlay 2 |
+| --- | --- | --- |
+| Who decides when to draw | The overlay service calls your render callback | Your app: get a buffer, draw, submit |
+| Streams | One overlay, scaled by the service to every stream | One overlay per stream, made by your app when VDO reports the stream |
+| Size | For the camera's largest picture, in multiples of 16 | For each stream, rounded by `axo_get_aligned_size()` |
+| Position | Four fixed corners, or a custom position | Position and anchor point, anywhere |
+| Manifest | D-Bus access to `com.axis.Graphics2.*` and `com.axis.Overlay2.*` | The `overlay` resource |
+| Needs a GLib main loop | Yes | No; this lesson uses one for its timer |
+
 ## Try it yourself
 
 1. **Add the date.** Show `%Y-%m-%d` on a second, smaller line. Make the overlay taller to fit.
-2. **Another corner.** Move the clock to the bottom-left with `AXOVERLAY_BOTTOM_LEFT`.
+2. **Another corner.** Move the clock to the bottom-left: position (-1, 1), anchor point (0, 1).
 3. **Colors.** Make the text green, or the box fully opaque. What happens with an alpha of 0?
 4. **A countdown.** Show the seconds left until the next full hour.
 
 ## If something goes wrong
 
 <details>
-<summary><code>Could not start axoverlay</code></summary>
+<summary><code>Could not start Axoverlay 2</code></summary>
 
-Check that the manifest has the `dbus` section above. Without it the app isn't allowed to talk to the overlay service.
+Check that the manifest has the `overlay` resource above, and that the camera has AXIS OS 12.10 or newer.
+
+</details>
+
+<details>
+<summary>No <code>Stream</code> lines in the log</summary>
+
+The app only draws on streams that are running. Open the live view, and a `Stream` line appears within a second.
 
 </details>
 
 <details>
 <summary>The clock isn't in a snapshot</summary>
 
-A snapshot taken when no stream is running is captured the moment the video starts, before your app has drawn anything. Look at the live view, or a recording, instead.
+A snapshot taken when no stream is running starts a new stream just for the picture, and the snapshot is taken before your app has drawn on it. Look at the live view, or a recording, instead.
 
 </details>
 

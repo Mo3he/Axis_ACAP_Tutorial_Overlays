@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Overlays</a>
-      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li class="current"><a href="../03-graphics/" aria-current="page"><span class="num">3</span>Graphics on the video</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
+      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li class="current"><a href="../03-graphics/" aria-current="page"><span class="num">3</span>Graphics on the video</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#the-older-axoverlay-api">The older axoverlay API</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -54,7 +54,7 @@
 <li>a thermometer icon</li>
 <li>a gauge for the chip temperature, green when cool and red when hot</li>
 </ul>
-<p><figure><img src="images/graphics.webp?v=8f4735bf73" alt="A dark panel with a green line graph titled CPU load, last minute, a red and white thermometer, and a round gauge reading 32°" loading="lazy"><figcaption>The panel in the bottom-right corner of the live video</figcaption></figure></p>
+<figure><img src="images/graphics.webp?v=8f4735bf73" alt="A dark panel with a green line graph titled CPU load, last minute, a red and white thermometer, and a round gauge reading 32°" loading="lazy"><figcaption>The panel in the bottom-right corner of the live video</figcaption></figure>
 <p>Everything in Cairo is drawn the same way:</p>
 <ol>
 <li><strong>Describe a path</strong>: <code>cairo_move_to()</code>, <code>cairo_line_to()</code>, <code>cairo_arc()</code>, <code>cairo_rectangle()</code>. Nothing is drawn yet.</li>
@@ -62,22 +62,31 @@
 <li><strong>Paint it</strong>: <code>cairo_stroke()</code> draws along the path, <code>cairo_fill()</code> fills it in.</li>
 </ol>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>Overlays from different apps stack on the same video, so stop the earlier lessons&#39; apps first:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ov_clock
+cam.sh stop ov_values</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ov_clock&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ov_values&quot;</code></pre></div>
+</div></div><p>Then, from the previous lesson&#39;s folder, move to this one, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-graphics
 ./build.sh
-cam.sh install build/Overlay_3_Graphics_1_0_0_aarch64.eap
+cam.sh install build/Overlay_3_Graphics_1_1_0_aarch64.eap
 cam.sh start ov_graphics
 cam.sh logs ov_graphics</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-graphics
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_3_Graphics_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_3_Graphics_1_1_0_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_graphics&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep ov_graphics</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_graphics[557805]: Graphics overlay 640x208: CPU load 0.61, temperature 32.0 °C</code></pre></div>
-<p>Watch the panel in the live view for a minute. The graph moves left, one point per second. To make it jump, start another app that keeps the camera busy, such as a detector from the <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/">computer vision track</a>.</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_graphics[3356141]: Graphics ready: CPU load 1.84, temperature 52.0 °C
+ov_graphics[3356141]: Stream 2076 (3840x2160): panel is 1305x432</code></pre></div>
+<p>Watch the panel in the live view for a minute. The graph moves left, one point per second. To make it jump, start an app that keeps the main processor busy, such as the classifier from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/02-classify/">computer vision lesson 2</a> set to run on the CPU (its &quot;Run it on the CPU&quot; exercise). On the DLPU, the classifier hardly changes the CPU load.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/blob/main/lessons/03-graphics/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
 <h3 id="1-a-minute-of-history"><a class="anchor" href="#1-a-minute-of-history" aria-hidden="true">#</a>1. A minute of history</h3>
@@ -96,7 +105,7 @@ cairo_close_path(cr);
 cairo_fill(cr);              // fill the area under it, see-through</code></pre></div>
 <p>Screen coordinates grow <strong>downwards</strong>, so a high value means a small <code>y</code>: <code>y + h - value * h</code>. <code>cairo_stroke_preserve()</code> draws the line but keeps the path, so the same path can be closed along the bottom and filled.</p>
 <h3 id="3-the-gauge-two-arcs"><a class="anchor" href="#3-the-gauge-two-arcs" aria-hidden="true">#</a>3. The gauge: two arcs</h3>
-<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cairo_arc(cr, cx, cy, radius, start, start + sweep);           // the grey track
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cairo_arc(cr, cx, cy, radius, start, start + sweep);           // the gray track
 cairo_stroke(cr);
 cairo_set_source_rgb(cr, MIN(1, share * 2), MIN(1, 2 - share * 2), 0.2);
 cairo_arc(cr, cx, cy, radius, start, start + sweep * share);   // the colored part
@@ -108,6 +117,8 @@ cairo_fill(cr);
 cairo_arc(cr, x, y + h - bulb, bulb, 0, 2 * G_PI);            // the bulb
 cairo_fill(cr);</code></pre></div>
 <p>A white tube and a white circle, then a smaller red tube and circle inside them. Drawn like this, the icon stays sharp at any size and needs no image file in the package.</p>
+<h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
+<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_3_Graphics_legacy_1_0_0_aarch64.eap</code>. <a href="../01-clock/">Lesson 1</a> explains the differences.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A memory graph.</strong> Add a second line, in another color, for memory use from <code>/proc/meminfo</code>.</li>

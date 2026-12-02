@@ -48,7 +48,7 @@
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>The <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/">computer vision track</a> built a detector that logs what it finds. This app runs the same detector and draws a box around each object, on the video, many times a second.</p>
-<p><figure><img src="images/boxes.webp?v=fdda740625" alt="A yellow box drawn around a potted plant in the live video of an office" loading="lazy"><figcaption>The detector&#39;s box around the plant, drawn by the camera on the live video</figcaption></figure></p>
+<figure><img src="images/boxes.webp?v=fdda740625" alt="A yellow box drawn around a potted plant in the live video of an office" loading="lazy"><figcaption>The detector&#39;s box around the plant, drawn by the camera on the live video</figcaption></figure>
 <p>You could draw boxes with <code>axoverlay</code>, like lessons 1 to 3. But the camera has a simpler API made for exactly this: <strong>bbox</strong>. You give it rectangles in fractions of the picture, and the camera draws them in every stream, at every resolution, with no Cairo and no render callback:</p>
 <table>
 <thead>
@@ -83,6 +83,7 @@
 <p>In the computer vision track, the detector asked for square 300x300 frames, so the camera cropped the middle of its wide view and the model never saw the edges. Boxes from that model are fractions of the square, not of the video.</p>
 <p>This app asks for small <strong>wide</strong> frames instead, 512x288, the same 16:9 shape as the video. larod then squeezes each frame into the model&#39;s 300x300 square. Objects look a little narrower to the model, but it sees everything, and its box coordinates are fractions of the whole picture: exactly what bbox wants.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../04-boxes
 ./build.sh
 cam.sh install build/Overlay_4_Boxes_1_0_0_aarch64.eap
@@ -100,6 +101,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div></div><p>The build downloads the detector model, as in the computer vision track.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_boxes[558385]: Using larod device axis-a8-dlpu-tflite
+ov_boxes[558385]: Loading model (the first load on a camera can take a minute)
 ov_boxes[558385]: Model loaded in 3202 ms
 ov_boxes[558385]: Model input 300x300 RGB
 ov_boxes[558385]: Frames: 512x288 NV12, row pitch 512
@@ -138,7 +140,7 @@ bbox_destroy(boxes);</code></pre></div>
 <p>When the app stops, it removes its boxes, so none are left frozen on the video.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
-<li><strong>Labels.</strong> Add an axoverlay overlay that writes each object&#39;s name next to its box. Both APIs use fractions of the picture, so the positions match.</li>
+<li><strong>Labels.</strong> Add an axoverlay overlay that writes each object&#39;s name next to its box. bbox uses fractions of the picture; multiply by the overlay&#39;s width and height to get axoverlay&#39;s pixels.</li>
 <li><strong>Only people.</strong> Draw boxes only for <code>person</code>, and use <code>bbox_style_corners()</code> for a different look.</li>
 <li><strong>Thicker when sure.</strong> Draw objects above 80% with <code>bbox_thickness_thick()</code>.</li>
 <li><strong>Your own model.</strong> Swap in the YOLOv5 model and output parsing from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/">computer vision lesson 5</a>.</li>
@@ -151,7 +153,7 @@ bbox_destroy(boxes);</code></pre></div>
 </details><details>
 <summary>The boxes lag behind moving objects</summary><p>Each frame takes as long as the detector, about 110 ms on ARTPEC-8 and less on ARTPEC-9. Boxes are drawn when a result is ready, so they trail fast movement a little. A smaller model, or stopping other AI apps that share the accelerator, helps.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>That&#39;s the Overlays track. The <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">IoT track</a> sends what your apps see and measure to other systems, such as MQTT and Home Assistant.</p>
+<p>That&#39;s the Overlays track. The IoT track, coming soon, will send what your apps see and measure to other systems, such as MQTT and Home Assistant. Until then, the <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/">computer vision track</a> goes deeper into the detector behind this lesson.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../03-graphics/"><small>Previous</small>Graphics on the video</a>

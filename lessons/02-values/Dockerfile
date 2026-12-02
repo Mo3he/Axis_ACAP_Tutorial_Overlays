@@ -1,4 +1,4 @@
-# Overlays 2: live readings in a styled box, with position and colors as settings.
+# Overlays 2: live readings in a styled box, with Axoverlay 2; position and colors are settings.
 # Build it with ./build.sh in this folder, or with the two commands in the lesson.
 ARG ARCH=aarch64
 ARG SDK_VERSION=12.10.0

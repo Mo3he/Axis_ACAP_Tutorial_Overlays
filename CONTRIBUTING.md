@@ -37,8 +37,9 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 - Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`.
 - Apps never listen on a network interface; web APIs listen on `127.0.0.1` behind `reverseProxy`.
 - Compile with `-Wall -Wextra -Werror`, and log every failure with the reason.
-- Overlay apps list `com.axis.Graphics2.*` and `com.axis.Overlay2.*` under `resources.dbus.requiredMethods`, set `XDG_CACHE_HOME` to their `localdata` folder before using Cairo, and size overlays as a fraction of `axoverlay_get_max_resolution_width/height()`, in multiples of 16.
-- Never call `axoverlay_set_overlay_position()` or `axoverlay_create_overlay()` from inside a render or adjustment callback.
+- Overlay apps use Axoverlay 2: the manifest sets `resources.overlay` to `{"enabled": true, "required": true}`, and the app makes one overlay per stream, sized as a fraction of the stream and passed through `axo_get_aligned_size()`. They set `XDG_CACHE_HOME` to their `localdata` folder before using Cairo.
+- If `axo_get_buffer()` returns `AXO_ERR_WAIT` or `AXO_ERR_NO_STREAM`, skip that update instead of logging an error.
+- Legacy versions in `legacy/` keep the old rules: `com.axis.Graphics2.*` and `com.axis.Overlay2.*` under `resources.dbus.requiredMethods`, and never call `axoverlay_set_overlay_position()` or `axoverlay_create_overlay()` from inside a render or adjustment callback.
 
 ## Images
 

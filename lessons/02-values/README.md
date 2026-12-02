@@ -13,7 +13,7 @@ code: yes
 - How to lay out several lines of text as a small table
 - How to read values from Linux on the camera: temperature, load, memory, uptime
 - How to make an overlay's look a **setting**, applied the moment it changes
-- How to move an overlay after it's created
+- How to move an overlay after it's created, with `axo_adjust_overlay()`
 
 ## The idea
 
@@ -39,13 +39,32 @@ The readings come straight from Linux, the same files any Linux program reads:
 
 ## Build, install and run
 
+Overlays from different apps stack on the same video, so stop the earlier lessons' apps first:
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cam.sh stop ov_clock
+```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=ov_clock"
+```
+<!-- /tabs -->
+
+Then, from the previous lesson's folder, move to this one, and build, install and start the app:
+
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
 cd ../02-values
 ./build.sh
-cam.sh install build/Overlay_2_Values_1_0_0_aarch64.eap
+cam.sh install build/Overlay_2_Values_1_1_0_aarch64.eap
 cam.sh start ov_values
 cam.sh logs ov_values
 ```
@@ -55,7 +74,7 @@ cam.sh logs ov_values
 ```sh
 cd ../02-values
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_2_Values_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_2_Values_1_1_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_values"
@@ -67,11 +86,12 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ## What you should see
 
 ```text
-ov_values[557179]: Settings: Title='Camera' Position=bottomLeft TextColor=#ffffff BackgroundOpacity=60
-ov_values[557179]: Values overlay 448x224: Temperature 32.0 °C, CPU load 0.65, Memory 64 %, Uptime 2d 11:45
+ov_values[3353198]: Settings: Title='Camera' Position=bottomLeft TextColor=#ffffff BackgroundOpacity=60
+ov_values[3353198]: Values: Temperature 52.0 °C, CPU load 2.04, Memory 84 %, Uptime 4d 07:37
+ov_values[3353198]: Stream 2076 (3840x2160): panel is 921x475
 ```
 
-The panel is in the bottom-left corner of the live view, and updates every two seconds. Now restyle it while it runs:
+The panel is in the bottom-left corner of the live view, and updates every two seconds. Like the clock, the app makes one panel for each stream that starts. Now restyle it while it runs:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -99,7 +119,7 @@ Go to **Apps**, open the menu of **Overlay 2 Values** and choose **Settings**. `
 The panel jumps to the top-right corner, in yellow, at once.
 
 > [!NOTE]
-> Overlays from different apps simply stack. The camera's own date and time are in the top-left corner by default, and lesson 1's clock in the top right: pick a free corner, or stop the other apps.
+> The camera's own date and time are in the top-left corner by default. Overlays from different apps stack, so pick a free corner.
 
 ## How the code works
 
@@ -122,14 +142,24 @@ An `enum` lists the allowed values, separated by commas. Each is `value|Nice nam
 This is the pattern from [Foundations lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/): the callback only schedules the work, and `apply_settings()` runs on the main loop.
 
 ```c
-app.position = parse_position(position);
+Corner moved = parse_corner(position);
 parse_color(color, app.color);
 ...
-axoverlay_set_overlay_position(app.overlay_id, app.position, 0, 0, &error);
-redraw();
+axo_props* props = axo_props_new();
+set_corner(props, moved);                       // a new position and anchor point
+axo_adjust_overlay(overlay->id, props, &error); // for each stream's overlay
+...
+update_all();                                   // redraw with the new colors
 ```
 
-`axoverlay_set_overlay_position()` moves the overlay without creating a new one. Like creating one, it must not be called from inside the render callback.
+`axo_adjust_overlay()` changes an overlay's properties without creating it again, and without redrawing it. A blank `axo_props` object means "change nothing"; the app only sets the position and anchor point. The four corners are a small table in the code:
+
+| Corner | Position (x, y) | Anchor point (x, y) |
+| --- | --- | --- |
+| `topLeft` | -1, -1 | 0, 0 |
+| `topRight` | 1, -1 | 1, 0 |
+| `bottomLeft` | -1, 1 | 0, 1 |
+| `bottomRight` | 1, 1 | 1, 1 |
 
 ### 3. Web colors to Cairo colors
 
@@ -152,10 +182,14 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned
 
 `cairo_text_extents()` measures text before drawing it. `x_advance` is how far the text reaches, so starting it that far from the right edge lines all the values up on the right.
 
+## The older axoverlay API
+
+The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it installs as `Overlay_2_Values_legacy_1_0_0_aarch64.eap`. [Lesson 1](../01-clock/README.md) explains the differences.
+
 ## Try it yourself
 
 1. **A fifth reading.** Add the number of running processes (the fourth field of `/proc/loadavg`, such as `3/180`).
-2. **Font size as a setting.** Add a `TextSize` setting and scale the overlay with `axoverlay_set_overlay_size()`.
+2. **Font size as a setting.** Add a `TextSize` setting and make the panels bigger or smaller. A new size means new buffers, so remove each overlay and create it again (`axo_adjust_overlay()` can't always resize).
 3. **Warn when hot.** Draw the temperature in red above 60 °C.
 4. **Hide it.** Add an `Enabled` setting (`bool:no,yes`) that draws nothing when off.
 

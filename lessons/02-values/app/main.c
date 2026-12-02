@@ -1,37 +1,51 @@
-// Overlays 2: live readings on the video, styled by settings.
+// Overlays 2: live readings on the video, styled by settings, with Axoverlay 2.
 //
 // Builds on lesson 1's clock. New here:
 //
 //   - several lines of text, laid out as a small table
 //   - settings (parameters) for the title, corner, text color and how
 //     see-through the background is, applied the moment they change
-//   - moving an overlay with axoverlay_set_overlay_position()
+//   - moving overlays with axo_adjust_overlay()
 //
 // The readings come from Linux itself: the chip temperature, how busy the
 // processor is, memory in use and how long the camera has been on.
 
-#include <axoverlay.h>
+#include <axoverlay2.h>
 #include <axsdk/axparameter.h>
 #include <cairo/cairo.h>
 #include <glib-unix.h>
 #include <glib.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <syslog.h>
+#include <vdo-error.h>
+#include <vdo-stream.h>
 
 #define APP_NAME "ov_values"
 #define WIDTH_FRACTION 0.24
 #define HEIGHT_FRACTION 0.22
 #define ROWS 4
 
+// The four corners: where on the stream (-1 to 1 from the center), and which
+// point of the overlay sits there (0 to 1 across the overlay).
+typedef enum { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT } Corner;
+static const char* const CORNER_NAMES[] = {"topLeft", "topRight", "bottomLeft", "bottomRight"};
+static const double CORNERS[][4] = {
+    // position x, y; anchor x, y
+    {-1.0, -1.0, 0.0, 0.0},
+    {1.0, -1.0, 1.0, 0.0},
+    {-1.0, 1.0, 0.0, 1.0},
+    {1.0, 1.0, 1.0, 1.0},
+};
+
 typedef struct {
     AXParameter* params;
-    gint overlay_id;
     gint apply_pending;
     // Settings
     gchar* title;
-    enum axoverlay_position_type position;
+    Corner corner;
     double color[3];
     double opacity;
     // Readings, as text: "label", "value"
@@ -39,7 +53,18 @@ typedef struct {
     gchar* values[ROWS];
 } App;
 
-static App app = {.overlay_id = -1};
+static App app;
+
+// One overlay per stream: what the app needs to draw it.
+typedef struct {
+    int id;                    // from axo_create_overlay()
+    unsigned width, height;    // the part we draw in
+    cairo_surface_t* surface;  // where Cairo draws, copied into the overlay's buffer
+    size_t byte_size;          // the whole buffer, including padding
+} Overlay;
+
+static GHashTable* overlays;  // stream id -> Overlay
+static VdoStream* events;     // stream 0: events about all streams
 
 // --- Readings ------------------------------------------------------------
 
@@ -100,22 +125,7 @@ static void rounded_box(cairo_t* cr, double x0, double y0, double x1, double y1,
     cairo_close_path(cr);
 }
 
-static void render(gpointer cairo_context,
-                   gint id,
-                   struct axoverlay_stream_data* stream,
-                   enum axoverlay_position_type postype,
-                   gfloat x,
-                   gfloat y,
-                   gint width,
-                   gint height,
-                   gpointer user_data) {
-    (void)id;
-    (void)stream;
-    (void)postype;
-    (void)x;
-    (void)y;
-    (void)user_data;
-    cairo_t* cr = cairo_context;
+static void draw_panel(cairo_t* cr, double width, double height) {
     cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
     cairo_set_source_rgba(cr, 0, 0, 0, 0);
     cairo_paint(cr);
@@ -153,19 +163,137 @@ static void render(gpointer cairo_context,
     }
 }
 
-static void redraw(void) {
-    GError* error = NULL;
-    axoverlay_redraw(&error);
-    if (error) {
-        syslog(LOG_WARNING, "Could not redraw: %s", error->message);
-        g_error_free(error);
+static void set_corner(axo_props* props, Corner corner) {
+    axo_props_set_position(props, CORNERS[corner][0], CORNERS[corner][1]);
+    axo_props_set_anchor_point(props, CORNERS[corner][2], CORNERS[corner][3]);
+}
+
+// Draw a new picture and hand it to the overlay.
+static void update(Overlay* overlay) {
+    axo_err* error     = NULL;
+    axo_buffer* buffer = axo_get_buffer(overlay->id, NULL, &error);
+    if (!buffer) {
+        // No free buffer right now (the stream is busy or just stopped):
+        // skip this update, the next one will catch up.
+        axo_err_code code = axo_err_get_code(error);
+        if (code != AXO_ERR_WAIT && code != AXO_ERR_NO_STREAM) {
+            syslog(LOG_WARNING, "No buffer for overlay %d: %s", overlay->id,
+                   axo_err_get_message(error));
+        }
+        axo_err_clear(&error);
+        return;
+    }
+    // Overlay buffers are device memory, which the processor writes to
+    // slowly. Draw in ordinary memory first, then copy it over in one go.
+    cairo_t* cr = cairo_create(overlay->surface);
+    draw_panel(cr, overlay->width, overlay->height);
+    cairo_destroy(cr);
+    cairo_surface_flush(overlay->surface);
+    memcpy(axo_buffer_get_data(buffer, NULL), cairo_image_surface_get_data(overlay->surface),
+           overlay->byte_size);
+    if (!axo_submit_buffer(buffer, NULL, &error)) {
+        syslog(LOG_WARNING, "Could not show overlay %d: %s", overlay->id,
+               axo_err_get_message(error));
+        axo_err_clear(&error);
+    }
+}
+
+static void update_all(void) {
+    GHashTableIter iter;
+    gpointer overlay;
+    g_hash_table_iter_init(&iter, overlays);
+    while (g_hash_table_iter_next(&iter, NULL, &overlay)) {
+        update(overlay);
     }
 }
 
 static gboolean tick(gpointer user_data) {
     (void)user_data;
     read_values();
-    redraw();
+    update_all();
+    return G_SOURCE_CONTINUE;
+}
+
+static void add_overlay(unsigned stream_id, unsigned stream_w, unsigned stream_h) {
+    axo_err* error = NULL;
+    // The size we want, and the size the overlay system needs (it pads the
+    // width and height to suit the hardware). We draw in the first, the
+    // buffer has the second.
+    unsigned width  = stream_w * WIDTH_FRACTION;
+    unsigned height = stream_h * HEIGHT_FRACTION;
+    unsigned full_w = 0, full_h = 0;
+    if (!axo_get_aligned_size(AXO_FORMAT_ARGB32, width, height, &full_w, &full_h, &error)) {
+        syslog(LOG_ERR, "Could not size the overlay: %s", axo_err_get_message(error));
+        axo_err_clear(&error);
+        return;
+    }
+
+    axo_props* props = axo_props_new();
+    axo_props_set_format(props, AXO_FORMAT_ARGB32);
+    axo_props_set_size(props, full_w, full_h);
+    set_corner(props, app.corner);
+    axo_match* match = axo_match_new();
+    axo_match_stream_id(match, stream_id);
+    int id = axo_create_overlay(props, match, &error);
+    axo_props_free(props);
+    axo_match_free(match);
+    if (id < 0) {
+        // The stream may already be gone: then VDO tells us so in a moment.
+        if (axo_err_get_code(error) != AXO_ERR_NO_STREAM) {
+            syslog(LOG_ERR, "Could not create an overlay on stream %u: %s", stream_id,
+                   axo_err_get_message(error));
+        }
+        axo_err_clear(&error);
+        return;
+    }
+
+    Overlay* overlay   = g_new0(Overlay, 1);
+    overlay->id        = id;
+    overlay->width     = width;
+    overlay->height    = height;
+    overlay->surface   = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, full_w, full_h);
+    overlay->byte_size = (size_t)full_w * full_h * 4;
+    g_hash_table_insert(overlays, GUINT_TO_POINTER(stream_id), overlay);
+    syslog(LOG_INFO, "Stream %u (%ux%u): panel is %ux%u", stream_id, stream_w, stream_h, width,
+           height);
+    update(overlay);
+}
+
+static void free_overlay(gpointer data) {
+    Overlay* overlay = data;
+    axo_remove_overlay(overlay->id, NULL);
+    cairo_surface_destroy(overlay->surface);
+    g_free(overlay);
+}
+
+// VDO reports a stream starting or stopping.
+static gboolean on_stream_event(GIOChannel* channel, GIOCondition condition, gpointer loop) {
+    (void)channel;
+    if (condition & (G_IO_ERR | G_IO_HUP)) {
+        syslog(LOG_ERR, "Lost the connection to VDO");
+        g_main_loop_quit(loop);
+        return G_SOURCE_REMOVE;
+    }
+    g_autoptr(GError) error = NULL;
+    g_autoptr(VdoMap) event = vdo_stream_get_event(events, &error);
+    if (!event) {
+        return G_SOURCE_CONTINUE;  // VDO_ERROR_NO_EVENT: nothing to do
+    }
+    unsigned type = vdo_map_get_uint32(event, "event", 0);
+    unsigned id   = vdo_map_get_uint32(event, "id", 0);
+    if (type == VDO_STREAM_EVENT_EXISTING || type == VDO_STREAM_EVENT_CREATED) {
+        g_autoptr(VdoStream) stream = vdo_stream_get(id, NULL);
+        g_autoptr(VdoMap) info      = stream ? vdo_stream_get_info(stream, NULL) : NULL;
+        unsigned w                  = info ? vdo_map_get_uint32(info, "width", 0) : 0;
+        unsigned h                  = info ? vdo_map_get_uint32(info, "height", 0) : 0;
+        if (w && h) {
+            add_overlay(id, w, h);
+        }
+    } else if (type == VDO_STREAM_EVENT_CLOSED) {
+        if (g_hash_table_remove(overlays, GUINT_TO_POINTER(id))) {
+            syslog(LOG_INFO, "Stream %u stopped", id);
+        }
+    }
     return G_SOURCE_CONTINUE;
 }
 
@@ -191,17 +319,13 @@ static void parse_color(const char* text, double rgb[3]) {
     rgb[2] = b / 255.0;
 }
 
-static enum axoverlay_position_type parse_position(const char* text) {
-    if (g_strcmp0(text, "topRight") == 0) {
-        return AXOVERLAY_TOP_RIGHT;
+static Corner parse_corner(const char* text) {
+    for (Corner c = TOP_LEFT; c <= BOTTOM_RIGHT; c++) {
+        if (g_strcmp0(text, CORNER_NAMES[c]) == 0) {
+            return c;
+        }
     }
-    if (g_strcmp0(text, "bottomLeft") == 0) {
-        return AXOVERLAY_BOTTOM_LEFT;
-    }
-    if (g_strcmp0(text, "bottomRight") == 0) {
-        return AXOVERLAY_BOTTOM_RIGHT;
-    }
-    return AXOVERLAY_TOP_LEFT;
+    return BOTTOM_LEFT;
 }
 
 static gboolean apply_settings(gpointer user_data) {
@@ -213,21 +337,33 @@ static gboolean apply_settings(gpointer user_data) {
     g_free(app.title);
     app.title    = get_param("Title", "Camera");
     app.opacity  = CLAMP(atoi(opacity), 0, 100) / 100.0;
-    app.position = parse_position(position);
+    Corner moved = parse_corner(position);
     parse_color(color, app.color);
 
-    // Moving an overlay must happen outside the render callbacks, like here.
-    if (app.overlay_id >= 0) {
-        GError* error = NULL;
-        axoverlay_set_overlay_position(app.overlay_id, app.position, 0, 0, &error);
-        if (error) {
-            syslog(LOG_WARNING, "Could not move the overlay: %s", error->message);
-            g_error_free(error);
+    // Move every overlay to the new corner, without creating them again.
+    if (overlays && moved != app.corner) {
+        GHashTableIter iter;
+        gpointer value;
+        g_hash_table_iter_init(&iter, overlays);
+        while (g_hash_table_iter_next(&iter, NULL, &value)) {
+            Overlay* overlay = value;
+            axo_err* error   = NULL;
+            axo_props* props = axo_props_new();
+            set_corner(props, moved);
+            if (!axo_adjust_overlay(overlay->id, props, &error)) {
+                syslog(LOG_WARNING, "Could not move overlay %d: %s", overlay->id,
+                       axo_err_get_message(error));
+                axo_err_clear(&error);
+            }
+            axo_props_free(props);
         }
-        redraw();
+    }
+    app.corner = moved;
+    if (overlays) {
+        update_all();
     }
     syslog(LOG_INFO, "Settings: Title='%s' Position=%s TextColor=%s BackgroundOpacity=%s",
-           app.title, position, color, opacity);
+           app.title, CORNER_NAMES[app.corner], color, opacity);
     return G_SOURCE_REMOVE;
 }
 
@@ -254,6 +390,7 @@ int main(void) {
     g_unix_signal_add(SIGTERM, on_signal, loop);
     g_unix_signal_add(SIGINT, on_signal, loop);
 
+    // Settings first, so the overlays start in the right corner.
     GError* error = NULL;
     app.params    = ax_parameter_new(APP_NAME, &error);
     if (!app.params) {
@@ -267,45 +404,41 @@ int main(void) {
             return EXIT_FAILURE;
         }
     }
+    app.corner = BOTTOM_LEFT;
     apply_settings(NULL);
     read_values();
 
-    struct axoverlay_settings settings;
-    axoverlay_init_axoverlay_settings(&settings);
-    settings.render_callback = render;
-    settings.backend         = AXOVERLAY_CAIRO_IMAGE_BACKEND;
-    axoverlay_init(&settings, &error);
-    if (error) {
-        syslog(LOG_ERR, "Could not start axoverlay: %s", error->message);
+    // Connect to the overlay service, and get an event for every stream
+    // that wants overlays, as in lesson 1.
+    axo_err* axo_error = NULL;
+    if (!axo_start(NULL, &axo_error)) {
+        syslog(LOG_ERR, "Could not start Axoverlay 2: %s", axo_err_get_message(axo_error));
         return EXIT_FAILURE;
     }
-    gint max_w = axoverlay_get_max_resolution_width(1, &error);
-    gint max_h = axoverlay_get_max_resolution_height(1, &error);
-    if (error) {
-        syslog(LOG_ERR, "Could not read the camera's resolution: %s", error->message);
+    overlays       = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, free_overlay);
+    events         = vdo_stream_get(0, &error);
+    VdoMap* filter = vdo_map_new();
+    vdo_map_set_string(filter, "filter", "overlay");
+    int fd = -1;
+    if (!events || !vdo_stream_attach(events, filter, &error) ||
+        (fd = vdo_stream_get_event_fd(events, &error)) < 0) {
+        syslog(LOG_ERR, "Could not watch video streams: %s", error ? error->message : "?");
         return EXIT_FAILURE;
     }
-    struct axoverlay_overlay_data data;
-    axoverlay_init_overlay_data(&data);
-    data.postype    = app.position;
-    data.width      = (gint)(max_w * WIDTH_FRACTION) / 16 * 16;
-    data.height     = (gint)(max_h * HEIGHT_FRACTION) / 16 * 16;
-    data.colorspace = AXOVERLAY_COLORSPACE_ARGB32;
-    app.overlay_id  = axoverlay_create_overlay(&data, NULL, &error);
-    if (error) {
-        syslog(LOG_ERR, "Could not create the overlay: %s", error->message);
-        return EXIT_FAILURE;
-    }
-    syslog(LOG_INFO, "Values overlay %dx%d: %s %s, %s %s, %s %s, %s %s", data.width,
-           data.height, app.labels[0], app.values[0], app.labels[1], app.values[1],
-           app.labels[2], app.values[2], app.labels[3], app.values[3]);
+    g_object_unref(filter);
+    GIOChannel* channel = g_io_channel_unix_new(fd);
+    g_io_add_watch(channel, G_IO_IN | G_IO_PRI | G_IO_ERR | G_IO_HUP, on_stream_event, loop);
+    syslog(LOG_INFO, "Values: %s %s, %s %s, %s %s, %s %s", app.labels[0], app.values[0],
+           app.labels[1], app.values[1], app.labels[2], app.values[2], app.labels[3],
+           app.values[3]);
 
-    redraw();
     g_timeout_add_seconds(2, tick, NULL);
     g_main_loop_run(loop);
 
-    axoverlay_destroy_overlay(app.overlay_id, NULL);
-    axoverlay_cleanup();
+    g_hash_table_destroy(overlays);
+    g_io_channel_unref(channel);
+    g_object_unref(events);
+    axo_stop(NULL);
     ax_parameter_free(app.params);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");

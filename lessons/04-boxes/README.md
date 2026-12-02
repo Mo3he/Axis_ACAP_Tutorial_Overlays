@@ -37,6 +37,8 @@ This app asks for small **wide** frames instead, 512x288, the same 16:9 shape as
 
 ## Build, install and run
 
+From the previous lesson's folder, move to this one, then build, install and start the app:
+
 <!-- tabs:install -->
 ### cam.sh
 
@@ -69,6 +71,7 @@ The build downloads the detector model, as in the computer vision track.
 
 ```text
 ov_boxes[558385]: Using larod device axis-a8-dlpu-tflite
+ov_boxes[558385]: Loading model (the first load on a camera can take a minute)
 ov_boxes[558385]: Model loaded in 3202 ms
 ov_boxes[558385]: Model input 300x300 RGB
 ov_boxes[558385]: Frames: 512x288 NV12, row pitch 512
@@ -137,7 +140,7 @@ When the app stops, it removes its boxes, so none are left frozen on the video.
 
 ## Try it yourself
 
-1. **Labels.** Add an axoverlay overlay that writes each object's name next to its box. Both APIs use fractions of the picture, so the positions match.
+1. **Labels.** Add an axoverlay overlay that writes each object's name next to its box. bbox uses fractions of the picture; multiply by the overlay's width and height to get axoverlay's pixels.
 2. **Only people.** Draw boxes only for `person`, and use `bbox_style_corners()` for a different look.
 3. **Thicker when sure.** Draw objects above 80% with `bbox_thickness_thick()`.
 4. **Your own model.** Swap in the YOLOv5 model and output parsing from [computer vision lesson 5](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/).
@@ -167,4 +170,4 @@ Each frame takes as long as the detector, about 110 ms on ARTPEC-8 and less on A
 
 ## Next
 
-That's the Overlays track. The [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) sends what your apps see and measure to other systems, such as MQTT and Home Assistant.
+That's the Overlays track. The IoT track, coming soon, will send what your apps see and measure to other systems, such as MQTT and Home Assistant. Until then, the [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/) goes deeper into the detector behind this lesson.

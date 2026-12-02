@@ -43,14 +43,14 @@
 <h2 id="what-youll-build"><a class="anchor" href="#what-youll-build" aria-hidden="true">#</a>What you&#39;ll build</h2>
 <p>Four small apps that draw on the camera&#39;s video:</p>
 <ol>
-<li><strong>A clock.</strong> Your own text in a corner of the video, kept up to date, with axoverlay and Cairo.</li>
+<li><strong>A clock.</strong> Your own text in a corner of the video, kept up to date, with Axoverlay 2 and Cairo.</li>
 <li><strong>Live values.</strong> A styled panel of readings from the camera, with its corner and colors as settings.</li>
 <li><strong>Graphics.</strong> A live graph, a gauge and an icon, drawn with Cairo paths.</li>
 <li><strong>Detection boxes.</strong> An object detector on the AI accelerator, with a box around everything it finds.</li>
 </ol>
 <p>What you draw is part of the video itself: it shows up in the live view, in recordings and in every stream, at every resolution.</p>
 <h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
-<p>Do the <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">Foundations lessons</a> first. This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings. Lesson 4 reuses the detector from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/">lesson 3 of the computer vision track</a>; it helps to have read it.</p>
+<p>Do <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, is recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings. Lesson 4 reuses the detector from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/">lesson 3 of the computer vision track</a>; it helps to have read it.</p>
 <h2 id="which-camera"><a class="anchor" href="#which-camera" aria-hidden="true">#</a>Which camera?</h2>
 <p>Lessons 1 to 3 work on any Axis camera with AXIS OS 12.10 or newer. Lesson 4 runs its detector on the AI accelerator of ARTPEC-8 and ARTPEC-9 cameras, and falls back to the much slower main processor on others.</p>
 <h2 id="two-ways-to-draw"><a class="anchor" href="#two-ways-to-draw" aria-hidden="true">#</a>Two ways to draw</h2>
@@ -63,7 +63,7 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><strong>axoverlay</strong></td>
+<td><strong>Axoverlay 2</strong></td>
 <td>1 to 3</td>
 <td>Anything you can draw with Cairo: text, shapes, graphs, panels</td>
 </tr>
@@ -73,12 +73,13 @@
 <td>Boxes and lines that follow objects, without any drawing code</td>
 </tr>
 </tbody></table>
+<p>Axoverlay 2 replaces the older <strong>axoverlay</strong> API, which Axis marks as deprecated from AXIS OS 12.11. You will still meet the older API in examples, so lessons 1 to 3 also include a version written with it, in a <code>legacy</code> folder.</p>
 
     </article>
     <section class="path" id="lessons">
       <h2>Lessons</h2>
       <ol class="lesson-cards">
-<li><a href="01-clock/"><span class="num">1</span><strong>A clock on the video</strong><span>Draw your own text on the live video with axoverlay and Cairo, and keep it up to date. The basis of every overlay app.</span><small>30 minutes</small></a></li>
+<li><a href="01-clock/"><span class="num">1</span><strong>A clock on the video</strong><span>Draw your own text on the live video with Axoverlay 2 and Cairo, and keep it up to date. The basis of every overlay app.</span><small>30 minutes</small></a></li>
 <li><a href="02-values/"><span class="num">2</span><strong>Live values, your style</strong><span>Show live readings from the camera in a styled panel, and let people choose its corner, colors and title in the camera&#39;s settings.</span><small>30 minutes</small></a></li>
 <li><a href="03-graphics/"><span class="num">3</span><strong>Graphics on the video</strong><span>Draw a live graph, a gauge and a vector icon with Cairo paths. Shapes that scale to any stream and need no image files.</span><small>30 minutes</small></a></li>
 <li><a href="04-boxes/"><span class="num">4</span><strong>Draw what the detector sees</strong><span>Run an object detector on the AI accelerator and draw a box around everything it finds, on the live video, with the Bounding Box API.</span><small>30 minutes</small></a></li>

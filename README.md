@@ -21,7 +21,7 @@ This is the Overlays track of the [ACAP tutorials](https://github.com/Mo3he/Axis
 
 | Lesson | You learn to |
 | --- | --- |
-| [1. A clock on the video](lessons/01-clock/README.md) | Create an overlay with axoverlay, draw text with Cairo, redraw it every second |
+| [1. A clock on the video](lessons/01-clock/README.md) | Create an overlay with Axoverlay 2, draw text with Cairo, redraw it every second |
 | [2. Live values, your style](lessons/02-values/README.md) | Lay out a panel of live readings; make its corner and colors settings; move an overlay |
 | [3. Graphics on the video](lessons/03-graphics/README.md) | Draw a graph, a gauge and an icon with Cairo paths |
 | [4. Draw what the detector sees](lessons/04-boxes/README.md) | Run a detector on the AI accelerator and draw its boxes with the Bounding Box API |
@@ -33,7 +33,7 @@ This is the Overlays track of the [ACAP tutorials](https://github.com/Mo3he/Axis
 | AXIS OS | 12.10 and newer. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
 | Cameras | Lessons 1 to 3: any. Lesson 4 runs its detector on the ARTPEC-8 and ARTPEC-9 DLPU, and falls back to the CPU elsewhere. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`) |
-| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8), AXIS OS 12.11 |
+| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8), AXIS OS 12.11. The AXIS OS 13 Developer Mode steps follow Axis's documentation; we have not tested them on AXIS OS 13 yet. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
 
 ## Installation
@@ -56,7 +56,7 @@ Each lesson app is configured through its settings in the camera's web interface
 
 ## Ports & security
 
-The lesson apps open **no network ports**. They draw through the camera's overlay service (over D-Bus, with only the `com.axis.Graphics2` and `com.axis.Overlay2` methods their manifests list) or the Bounding Box API. All apps run as the camera's unprivileged app user, never as root.
+The lesson apps open **no network ports**. They draw through the camera's overlay service (Axoverlay 2, which the manifest asks for as an `overlay` resource) or the Bounding Box API. The older apps in the `legacy` folders use D-Bus, with only the `com.axis.Graphics2` and `com.axis.Overlay2` methods their manifests list. All apps run as the camera's unprivileged app user, never as root.
 
 ## How it works
 
@@ -99,11 +99,11 @@ Commit the regenerated `docs/` together with the change.
 ### Releases
 
 ```sh
-VENDOR=moshe@mohome.net VENDOR_ID=70ee172dd9 ./build-all.sh
+VENDOR='<maintainer vendor>' VENDOR_ID=<maintainer vendorId> ./build-all.sh
 tools/devtest.sh out 'user:password@camera1' 'https://user:password@camera2'
 ```
 
-The packages and `out/device-tests.json` go on a draft GitHub release, which `acap-sign.sh` in the portfolio repository signs and publishes. See [CONTRIBUTING.md](CONTRIBUTING.md) to add a lesson.
+The packages and `out/device-tests.json` go on a draft GitHub release, which the maintainer's signing tools sign and publish. See [CONTRIBUTING.md](CONTRIBUTING.md) to add a lesson.
 
 ## Links
 

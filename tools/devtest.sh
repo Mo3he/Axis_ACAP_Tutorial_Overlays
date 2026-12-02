@@ -106,17 +106,17 @@ for spec in "${CAMS[@]}"; do
 		check "starts" sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
 		case "$app" in
 		ov_clock)
-			check "creates its overlay" log_has ov_clock "Clock overlay .* on a .* camera"
+			check "starts drawing" log_has ov_clock "Clock overlay .* on a .* camera\|Clock ready"
 			;;
 		ov_values)
 			check "reads its settings" log_has ov_values "Settings: Title="
-			check "creates its overlay" log_has ov_values "Values overlay .*Temperature"
+			check "reads the camera" log_has ov_values "Values overlay .*Temperature\|Values: Temperature"
 			cam set ov_values Position topRight >/dev/null
 			check "moves on a changed setting" log_has ov_values "Position=topRight"
 			cam set ov_values Position bottomLeft >/dev/null
 			;;
 		ov_graphics)
-			check "creates its overlay" log_has ov_graphics "Graphics overlay .* CPU load"
+			check "starts drawing" log_has ov_graphics "Graphics overlay .* CPU load\|Graphics ready: CPU load"
 			;;
 		ov_boxes)
 			check "loads the model" log_has ov_boxes "Model loaded in" 180

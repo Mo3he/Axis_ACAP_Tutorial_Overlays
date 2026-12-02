@@ -9,7 +9,7 @@
 # RUNTIME, VENDOR and VENDOR_ID are passed on to each lesson's build.sh.
 # Release packages are built with the maintainer's vendor details:
 #
-#   VENDOR=moshe@mohome.net VENDOR_ID=70ee172dd9 ./build-all.sh
+#   VENDOR='<maintainer vendor>' VENDOR_ID=<maintainer vendorId> ./build-all.sh
 
 set -eu
 
@@ -17,8 +17,10 @@ cd "$(dirname "$0")"
 ARCHES=${ARCHES:-"aarch64 armv7hf"}
 
 # Every lesson ships an identical build.sh; catch copies that drifted.
-reference=$(ls lessons/*/build.sh | head -1)
-for script in lessons/*/build.sh; do
+# Lessons 1 to 3 also have a legacy/ version, built and released too.
+scripts=$(ls lessons/*/build.sh lessons/*/legacy/build.sh)
+reference=$(echo "$scripts" | head -1)
+for script in $scripts; do
 	cmp -s "$reference" "$script" || {
 		echo "Error: $script differs from $reference" >&2
 		exit 1
@@ -27,7 +29,7 @@ done
 
 rm -rf out
 mkdir -p out
-for script in lessons/*/build.sh; do
+for script in $scripts; do
 	for arch in $ARCHES; do
 		ARCH=$arch "$script"
 		cp "$(dirname "$script")"/build/*.eap out/

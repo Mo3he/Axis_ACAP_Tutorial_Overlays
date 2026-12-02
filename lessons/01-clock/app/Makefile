@@ -1,6 +1,6 @@
 PROG = ov_clock
 SRCS = main.c
-PKGS = axoverlay cairo glib-2.0
+PKGS = axoverlay2 vdostream cairo glib-2.0
 
 CFLAGS += -Wall -Wextra -Werror $(shell pkg-config --cflags $(PKGS))
 LDLIBS += $(shell pkg-config --libs $(PKGS))

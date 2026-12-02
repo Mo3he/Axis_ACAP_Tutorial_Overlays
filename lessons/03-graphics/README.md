@@ -33,13 +33,35 @@ Everything in Cairo is drawn the same way:
 
 ## Build, install and run
 
+Overlays from different apps stack on the same video, so stop the earlier lessons' apps first:
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cam.sh stop ov_clock
+cam.sh stop ov_values
+```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=ov_clock"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=ov_values"
+```
+<!-- /tabs -->
+
+Then, from the previous lesson's folder, move to this one, and build, install and start the app:
+
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
 cd ../03-graphics
 ./build.sh
-cam.sh install build/Overlay_3_Graphics_1_0_0_aarch64.eap
+cam.sh install build/Overlay_3_Graphics_1_1_0_aarch64.eap
 cam.sh start ov_graphics
 cam.sh logs ov_graphics
 ```
@@ -49,7 +71,7 @@ cam.sh logs ov_graphics
 ```sh
 cd ../03-graphics
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_3_Graphics_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_3_Graphics_1_1_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_graphics"
@@ -61,10 +83,11 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ## What you should see
 
 ```text
-ov_graphics[557805]: Graphics overlay 640x208: CPU load 0.61, temperature 32.0 °C
+ov_graphics[3356141]: Graphics ready: CPU load 1.84, temperature 52.0 °C
+ov_graphics[3356141]: Stream 2076 (3840x2160): panel is 1305x432
 ```
 
-Watch the panel in the live view for a minute. The graph moves left, one point per second. To make it jump, start another app that keeps the camera busy, such as a detector from the [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/).
+Watch the panel in the live view for a minute. The graph moves left, one point per second. To make it jump, start an app that keeps the main processor busy, such as the classifier from [computer vision lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/02-classify/) set to run on the CPU (its "Run it on the CPU" exercise). On the DLPU, the classifier hardly changes the CPU load.
 
 ## How the code works
 
@@ -98,7 +121,7 @@ Screen coordinates grow **downwards**, so a high value means a small `y`: `y + h
 ### 3. The gauge: two arcs
 
 ```c
-cairo_arc(cr, cx, cy, radius, start, start + sweep);           // the grey track
+cairo_arc(cr, cx, cy, radius, start, start + sweep);           // the gray track
 cairo_stroke(cr);
 cairo_set_source_rgb(cr, MIN(1, share * 2), MIN(1, 2 - share * 2), 0.2);
 cairo_arc(cr, cx, cy, radius, start, start + sweep * share);   // the colored part
@@ -117,6 +140,10 @@ cairo_fill(cr);
 ```
 
 A white tube and a white circle, then a smaller red tube and circle inside them. Drawn like this, the icon stays sharp at any size and needs no image file in the package.
+
+## The older axoverlay API
+
+The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it installs as `Overlay_3_Graphics_legacy_1_0_0_aarch64.eap`. [Lesson 1](../01-clock/README.md) explains the differences.
 
 ## Try it yourself
 
