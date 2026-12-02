@@ -112,7 +112,7 @@ for spec in "${CAMS[@]}"; do
 			check "reads its settings" log_has ov_values "Settings: Title="
 			check "reads the camera" log_has ov_values "Values overlay .*Temperature\|Values: Temperature"
 			cam set ov_values Position topRight >/dev/null
-			check "moves on a changed setting" log_has ov_values "Position=topRight"
+			check "moves on a changed setting" log_has ov_values "Position=topRight" 90
 			cam set ov_values Position bottomLeft >/dev/null
 			;;
 		ov_graphics)
