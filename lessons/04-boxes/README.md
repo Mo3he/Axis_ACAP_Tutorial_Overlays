@@ -170,4 +170,4 @@ Each frame takes as long as the detector, about 110 ms on ARTPEC-8 and less on A
 
 ## Next
 
-That's the Overlays track. The IoT track, coming soon, will send what your apps see and measure to other systems, such as MQTT and Home Assistant. Until then, the [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/) goes deeper into the detector behind this lesson.
+That's the Overlays track. The [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) sends what your apps see and measure to other systems, such as MQTT and Home Assistant, and the [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/) goes deeper into the detector behind this lesson.
