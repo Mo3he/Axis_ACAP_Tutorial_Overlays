@@ -103,14 +103,14 @@ cairo_line_to(cr, x + w, y + h);
 cairo_line_to(cr, x, y + h);
 cairo_close_path(cr);
 cairo_fill(cr);              // fill the area under it, see-through</code></pre></div>
-<p>Screen coordinates grow <strong>downwards</strong>, so a high value means a small <code>y</code>: <code>y + h - value * h</code>. <code>cairo_stroke_preserve()</code> draws the line but keeps the path, so the same path can be closed along the bottom and filled.</p>
+<p>Screen coordinates grow <strong>downwards</strong>, so a high value means a small <code>y</code>: <code>y&nbsp;+&nbsp;h&nbsp;-&nbsp;value&nbsp;*&nbsp;h</code>. <code>cairo_stroke_preserve()</code> draws the line but keeps the path, so the same path can be closed along the bottom and filled.</p>
 <h3 id="3-the-gauge-two-arcs"><a class="anchor" href="#3-the-gauge-two-arcs" aria-hidden="true">#</a>3. The gauge: two arcs</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cairo_arc(cr, cx, cy, radius, start, start + sweep);           // the gray track
 cairo_stroke(cr);
 cairo_set_source_rgb(cr, MIN(1, share * 2), MIN(1, 2 - share * 2), 0.2);
 cairo_arc(cr, cx, cy, radius, start, start + sweep * share);   // the colored part
 cairo_stroke(cr);</code></pre></div>
-<p>Angles are in radians, measured clockwise from 3 o&#39;clock. The gauge starts at <code>0.75 * G_PI</code> (lower left) and sweeps three quarters of a circle. <code>share</code> is how far the temperature is between 20 and 80 °C; the color goes from green through yellow to red as it grows. <code>CAIRO_LINE_CAP_ROUND</code> gives the arcs round ends.</p>
+<p>Angles are in radians, measured clockwise from 3 o&#39;clock. The gauge starts at <code>0.75&nbsp;*&nbsp;G_PI</code> (lower left) and sweeps three quarters of a circle. <code>share</code> is how far the temperature is between 20 and 80 °C; the color goes from green through yellow to red as it grows. <code>CAIRO_LINE_CAP_ROUND</code> gives the arcs round ends.</p>
 <h3 id="4-an-icon-made-of-shapes"><a class="anchor" href="#4-an-icon-made-of-shapes" aria-hidden="true">#</a>4. An icon made of shapes</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>rounded_box(cr, x - tube / 2, y, tube, h - bulb, tube / 2);   // the tube
 cairo_fill(cr);
@@ -128,7 +128,7 @@ cairo_fill(cr);</code></pre></div>
 </ol>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary>The graph is upside down</summary><p><code>y</code> grows downwards in Cairo. A value of 0 belongs at the bottom, <code>y + h</code>, not at the top.</p>
+<summary>The graph is upside down</summary><p><code>y</code> grows downwards in Cairo. A value of 0 belongs at the bottom, <code>y&nbsp;+&nbsp;h</code>, not at the top.</p>
 </details><details>
 <summary>A shape picks up lines from the one before</summary><p>Paths continue until they are stroked or filled. Start a separate shape with <code>cairo_new_sub_path()</code> or <code>cairo_new_path()</code>, or stroke the first one before you begin the next.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>

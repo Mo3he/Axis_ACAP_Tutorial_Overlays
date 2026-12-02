@@ -147,7 +147,7 @@ cam.sh set ov_values Title &#39;Test room&#39;</code></pre></div>
   &quot;default&quot;: &quot;bottomLeft&quot;,
   &quot;type&quot;: &quot;enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right&quot;
 }</code></pre></div>
-<p>An <code>enum</code> lists the allowed values, separated by commas. Each is <code>value|Nice name</code>: the app sees the value, and the settings page shows the nice name. The camera rejects any other value.</p>
+<p>An <code>enum</code> lists the allowed values, separated by commas. Each is <code>value|Nice&nbsp;name</code>: the app sees the value, and the settings page shows the nice name. The camera rejects any other value.</p>
 <h3 id="2-apply-settings-the-moment-they-change"><a class="anchor" href="#2-apply-settings-the-moment-they-change" aria-hidden="true">#</a>2. Apply settings the moment they change</h3>
 <p>This is the pattern from <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>: the callback only schedules the work, and <code>apply_settings()</code> runs on the main loop.</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Corner moved = parse_corner(position);

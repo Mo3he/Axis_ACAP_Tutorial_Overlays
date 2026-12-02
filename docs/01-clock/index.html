@@ -139,7 +139,7 @@ ov_clock[3321114]: Stream 2091 (3840x2160): clock is 844x183</code></pre></div>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;resources&quot;: {
   &quot;overlay&quot;: { &quot;enabled&quot;: true, &quot;required&quot;: true }
 }</code></pre></div>
-<p>This asks the camera for access to the overlay service. With <code>required: true</code>, installing fails on a device that has no overlays, such as a speaker.</p>
+<p>This asks the camera for access to the overlay service. With <code>required:&nbsp;true</code>, installing fails on a device that has no overlays, such as a speaker.</p>
 <h3 id="2-connect-and-listen-for-streams"><a class="anchor" href="#2-connect-and-listen-for-streams" aria-hidden="true">#</a>2. Connect, and listen for streams</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>axo_start(NULL, &amp;axo_error);
 
@@ -256,7 +256,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </details><details>
 <summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The camera has AXIS OS 11, which is older than Axoverlay 2. Use the legacy version of this lesson instead (see <em>The older axoverlay API</em> above), or upgrade AXIS OS to 12.10 or newer.</p>
 </details><details>
-<summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary><p>The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. <code>cam.sh info</code> shows your chip as <code>Soc</code>. The app can&#39;t run on this camera, but <a href="../04-boxes/">lesson 4</a> can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.</p>
+<summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary><p>The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. <code>cam.sh&nbsp;info</code> shows your chip as <code>Soc</code>. The app can&#39;t run on this camera, but <a href="../04-boxes/">lesson 4</a> can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.</p>
 </details><details>
 <summary>No <code>Stream</code> lines in the log</summary><p>The app only draws on streams that are running. Open the live view, and a <code>Stream</code> line appears within a second.</p>
 </details><details>
