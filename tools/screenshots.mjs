@@ -20,9 +20,9 @@ const APPS = ["ov_clock", "ov_values", "ov_graphics", "ov_boxes"];
 // Each shot: the app to run, and the part of the picture to keep, as
 // fractions (left, top, width, height). null keeps the whole picture.
 const SHOTS = [
-  { name: "clock", app: "ov_clock", file: "lessons/01-clock/images/clock.webp", crop: [0.72, 0, 0.28, 0.11] },
-  { name: "values", app: "ov_values", file: "lessons/02-values/images/values.webp", crop: [0, 0.7, 0.36, 0.3] },
-  { name: "graphics", app: "ov_graphics", file: "lessons/03-graphics/images/graphics.webp", crop: [0.6, 0.74, 0.4, 0.26] },
+  { name: "clock", app: "ov_clock", file: "lessons/01-clock/images/clock.webp", crop: [0.75, 0, 0.25, 0.11] },
+  { name: "values", app: "ov_values", file: "lessons/02-values/images/values.webp", crop: [0, 0.75, 0.27, 0.25] },
+  { name: "graphics", app: "ov_graphics", file: "lessons/03-graphics/images/graphics.webp", crop: [0.63, 0.77, 0.37, 0.23] },
   { name: "boxes", app: "ov_boxes", file: "lessons/04-boxes/images/boxes.webp", crop: null },
 ];
 

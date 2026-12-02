@@ -23,7 +23,7 @@ Text tells people a number; graphics show them at a glance whether it's normal. 
 - a thermometer icon
 - a gauge for the chip temperature, green when cool and red when hot
 
-![A dark panel with a green line graph titled CPU load, last minute, a red and white thermometer, and a round gauge reading 32°](images/graphics.webp "The panel in the bottom-right corner of the live video")
+![A dark panel with a green line graph titled CPU load, last minute, a red and white thermometer, and a round gauge reading 53°](images/graphics.webp "The panel on the live video")
 
 Everything in Cairo is drawn the same way:
 

@@ -35,7 +35,7 @@ The readings come straight from Linux, the same files any Linux program reads:
 | Memory | `/proc/meminfo`: `MemTotal` and `MemAvailable` |
 | Uptime | `/proc/uptime`: seconds since the camera started |
 
-![A dark panel titled Camera with Temperature 32.0 °C, CPU load 0.63, Memory 64 % and Uptime 2d 11:45](images/values.webp "The panel in the bottom-left corner of the live video")
+![A see-through dark panel titled Camera with Temperature 53.0 °C, CPU load 2.84, Memory 87 % and Uptime 4d 09:50](images/values.webp "The panel on the live video")
 
 ## Build, install and run
 

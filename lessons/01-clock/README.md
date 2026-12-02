@@ -29,7 +29,7 @@ Your app never touches the video itself. It works with two camera services:
 
 **Cairo** is a 2D drawing library: you set a color, describe a shape (a rectangle, an arc, some text) and fill it. The app draws with Cairo, then copies the result into the overlay's buffer.
 
-![A dark rounded box with the current time in the top-right corner of the video](images/clock.webp "The clock in the corner of the live video")
+![A see-through dark rounded box with the time 17:47:58 in white](images/clock.webp "The clock on the live video")
 
 ## Build, install and run
 
