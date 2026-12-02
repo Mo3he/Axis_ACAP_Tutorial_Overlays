@@ -37,13 +37,13 @@ This app asks for small **wide** frames instead, 512x288, the same 16:9 shape as
 
 ## Build, install and run
 
-From the previous lesson's folder, move to this one, then build, install and start the app:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ../04-boxes
+cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes
 ./build.sh
 cam.sh install build/Overlay_4_Boxes_1_0_0_aarch64.eap
 cam.sh start ov_boxes
@@ -53,7 +53,7 @@ cam.sh follow ov_boxes
 ### curl
 
 ```sh
-cd ../04-boxes
+cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_4_Boxes_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"

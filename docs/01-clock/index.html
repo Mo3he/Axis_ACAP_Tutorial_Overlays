@@ -249,7 +249,9 @@ cairo_show_text(cr, text);             // the time, in white</code></pre></div>
 </ol>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not start Axoverlay 2</code></summary><p>Check that the manifest has the <code>overlay</code> resource above, and that the camera has AXIS OS 12.10 or newer.</p>
+<summary><code>Could not start Axoverlay 2</code></summary><p>Check that the manifest has the <code>overlay</code> resource above, and that the camera has AXIS OS 12.10 up to 13.</p>
+</details><details>
+<summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary><p>The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. <code>cam.sh info</code> shows your chip as <code>Soc</code>. The app can&#39;t run on this camera, but <a href="../04-boxes/">lesson 4</a> can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.</p>
 </details><details>
 <summary>No <code>Stream</code> lines in the log</summary><p>The app only draws on streams that are running. Open the live view, and a <code>Stream</code> line appears within a second.</p>
 </details><details>

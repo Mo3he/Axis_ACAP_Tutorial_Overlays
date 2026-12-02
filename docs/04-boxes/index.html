@@ -83,13 +83,13 @@
 <p>In the computer vision track, the detector asked for square 300x300 frames, so the camera cropped the middle of its wide view and the model never saw the edges. Boxes from that model are fractions of the square, not of the video.</p>
 <p>This app asks for small <strong>wide</strong> frames instead, 512x288, the same 16:9 shape as the video. larod then squeezes each frame into the model&#39;s 300x300 square. Objects look a little narrower to the model, but it sees everything, and its box coordinates are fractions of the whole picture: exactly what bbox wants.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../04-boxes
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes
 ./build.sh
 cam.sh install build/Overlay_4_Boxes_1_0_0_aarch64.eap
 cam.sh start ov_boxes
 cam.sh follow ov_boxes</code></pre></div>
-</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../04-boxes
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes
 ./build.sh
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_4_Boxes_1_0_0_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;

@@ -53,13 +53,13 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-Then, from the previous lesson's folder, move to this one, and build, install and start the app:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ../03-graphics
+cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/03-graphics
 ./build.sh
 cam.sh install build/Overlay_3_Graphics_1_1_0_aarch64.eap
 cam.sh start ov_graphics
@@ -69,7 +69,7 @@ cam.sh logs ov_graphics
 ### curl
 
 ```sh
-cd ../03-graphics
+cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/03-graphics
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_3_Graphics_1_1_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"

@@ -228,7 +228,14 @@ It has the same `appName`, so it replaces the Axoverlay 2 version on the camera.
 <details>
 <summary><code>Could not start Axoverlay 2</code></summary>
 
-Check that the manifest has the `overlay` resource above, and that the camera has AXIS OS 12.10 or newer.
+Check that the manifest has the `overlay` resource above, and that the camera has AXIS OS 12.10 up to 13.
+
+</details>
+
+<details>
+<summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary>
+
+The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. `cam.sh info` shows your chip as `Soc`. The app can't run on this camera, but [lesson 4](../04-boxes/README.md) can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.
 
 </details>
 

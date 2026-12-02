@@ -99,6 +99,14 @@ for spec in "${CAMS[@]}"; do
 		[ -f "$eap" ] || continue
 		app=$(tar xzf "$eap" -O manifest.json | sed -n 's/.*"appName": *"\([^"]*\)".*/\1/p' | head -1)
 		echo "  -- $(basename "$eap") ($app)"
+		# Axoverlay (both versions) only exists on ARTPEC-7, -8 and -9.
+		case "$app:$soc" in
+		ov_clock:*Artpec* | ov_values:*Artpec* | ov_graphics:*Artpec* | ov_boxes:*) ;;
+		ov_*)
+			echo "    skip (no overlay API on $soc)"
+			continue
+			;;
+		esac
 		# A copy with other vendor details can't be upgraded in place.
 		cam remove "$app" >/dev/null 2>&1
 		mark_log "$app"
