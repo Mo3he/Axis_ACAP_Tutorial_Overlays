@@ -266,7 +266,7 @@ The date appears, but the time has disappeared. Here is the drawing code you cha
 <details>
 <summary><code>Could not start Axoverlay 2</code></summary>
 
-Check that the manifest has the `overlay` resource above, and that the camera has AXIS OS 12.10 up to 13.
+Check that the manifest has the `overlay` resource above, and that the camera has AXIS OS 12.10 up to 13. On AXIS OS 11, use the [legacy version](#the-older-axoverlay-api).
 
 </details>
 

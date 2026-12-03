@@ -30,7 +30,7 @@ This is the Overlays track of the [ACAP tutorials](https://github.com/Mo3he/Axis
 
 | | |
 | --- | --- |
-| AXIS OS | 12.10 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. On AXIS OS 11.11, use the legacy version of each lesson. |
+| AXIS OS | 11.11 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. On AXIS OS 11, use the legacy version of each lesson. |
 | Cameras | Lessons 1 to 3: ARTPEC-7, ARTPEC-8 and ARTPEC-9 cameras, the chips with an overlay API. Lesson 4 uses the Bounding Box API, which also works on Ambarella CV25 and CV75 cameras. It runs its detector on the ARTPEC-8 and ARTPEC-9 DLPU, and falls back to the CPU elsewhere, including CV25 and CV75 cameras: their accelerators need a model built for them. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). Every release includes `armv7hf` packages, but every camera in "Tested on" is `aarch64`. |
 | Tested on | AXIS P3288-LV (ARTPEC-9) with AXIS OS 12.11, and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11 for version 1.0.0 of the apps. Lesson 4 also on AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode. The legacy versions also on AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11. |
