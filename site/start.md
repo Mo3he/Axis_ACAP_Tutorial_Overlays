@@ -15,7 +15,7 @@ What you draw is part of the video itself: it shows up in the live view, in reco
 
 ## Before you start
 
-Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, is recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings. Lesson 4 reuses the detector from [lesson 3 of the computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/); it helps to have read it.
+Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings. Lesson 4 reuses the detector from [lesson 3 of the computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/); it helps to have read it.
 
 ## Which camera?
 

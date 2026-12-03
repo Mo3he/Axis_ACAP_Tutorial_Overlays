@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Overlays</a>
-      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li class="current"><a href="../04-boxes/" aria-current="page"><span class="num">4</span>Draw what the detector sees</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li class="current"><a href="../04-boxes/" aria-current="page"><span class="num">4</span>Draw what the detector sees</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -145,6 +145,22 @@ bbox_destroy(boxes);</code></pre></div>
 <li><strong>Thicker when sure.</strong> Draw objects above 80% with <code>bbox_thickness_thick()</code>.</li>
 <li><strong>Your own model.</strong> Swap in the YOLOv5 model and output parsing from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/">computer vision lesson 5</a>.</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/04-boxes/app/main.c turns detections into bbox rectangles. Which coordinates does bbox expect, and when is the drawing actually shown?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-boxes, draw boxes only for people, with the corners style from bbox. Check the bbox functions in .sdk/aarch64/include/bbox.h before you use them. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The style and color are set before <code>bbox_rectangle()</code>. They apply to the boxes added after them.</li>
+<li>The app still logs every object it finds. Filtering what you draw doesn&#39;t need to change what you log.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>No boxes appear on the video, but the log shows people:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot checked <code>bbox.h</code> as asked and added error checks to every bbox call. Our test camera only saw a plant, so it rightly drew nothing.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Could not start the Bounding Box API</code></summary><p>Check that the manifest puts the app in the <code>video</code> group.</p>

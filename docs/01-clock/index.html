@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Overlays</a>
-      <ol><li class="current"><a href="../01-clock/" aria-current="page"><span class="num">1</span>A clock on the video</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#the-older-axoverlay-api">The older axoverlay API</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
+      <ol><li class="current"><a href="../01-clock/" aria-current="page"><span class="num">1</span>A clock on the video</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#the-older-axoverlay-api">The older axoverlay API</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -250,6 +250,22 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><strong>Colors.</strong> Make the text green, or the box fully opaque. What happens with an alpha of 0?</li>
 <li><strong>A countdown.</strong> Show the seconds left until the next full hour.</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-clock/app/main.c, how does the app decide the size and position of the clock for each video stream? What happens when a new stream starts?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-clock, show the date as YYYY-MM-DD on a second, smaller line under the time, and make the overlay taller to fit. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>Look at the video, not just the log: a wrong color or position builds and runs without an error.</li>
+<li>In cairo the color is a setting that stays until you change it. The text color must be set again after drawing the background. In our first test, the assistant drew the time in the background&#39;s dark color, so it was almost invisible.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The date appears, but the time has disappeared. Here is the drawing code you changed:
+&lt;paste the function&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> With the improved <code>AGENTS.md</code>, Copilot first made the same color mistake, found it in its own review, and fixed it. The result showed the time in white with the date below it.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Could not start Axoverlay 2</code></summary><p>Check that the manifest has the <code>overlay</code> resource above, and that the camera has AXIS OS 12.10 up to 13.</p>

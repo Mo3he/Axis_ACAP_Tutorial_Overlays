@@ -1,5 +1,10 @@
 # Changelog
 
+## AI assistants, December 2026
+
+- Every lesson ends with a new *Build it with AI* section: prompts to understand the app, change it (one of the *Try it yourself* exercises) and debug it, and what to check. Each *change* prompt was run with GitHub Copilot, built, and tested on a camera; the sections say what we saw, including the assistant's mistakes.
+- New `AGENTS.md` tells AI assistants how the lessons build and run, where the real APIs are, and to keep changes small. `tools/sdk-headers.sh` copies the SDK's header files into `.sdk/` for code completion, and `.vscode/` has tasks to build, install, start and read the log. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) explains them.
+
 ## Documentation updates, December 2026
 
 - Lesson 4 says on its own page that cameras without the DLPU run the detector on the CPU; lesson 1's troubleshooting no longer mentions AXIS OS 11; long file names no longer widen pages on phones.

@@ -193,6 +193,37 @@ The [`legacy/`](legacy/) folder has this lesson's app written with the deprecate
 3. **Warn when hot.** Draw the temperature in red above 60 °C.
 4. **Hide it.** Add an `Enabled` setting (`bool:no,yes`) that draws nothing when off.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+In lessons/02-values/app/main.c, why does the app create the overlay again when axo_adjust_overlay() fails?
+```
+
+**Change it.** This is exercise 3 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/02-values, draw the temperature in red when it is above 60 °C. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The red is tied to the temperature value, not to "the first row". If you reorder the rows, it should still be the temperature that turns red.
+- A camera rarely reaches 60 °C. To see the red, lower the limit to just below the current temperature for a test, then put it back.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The temperature never turns red, even with the limit at 20 °C. The log says:
+<paste the log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot also handled a temperature that can't be read: it then stays white.
+
 ## If something goes wrong
 
 <details>

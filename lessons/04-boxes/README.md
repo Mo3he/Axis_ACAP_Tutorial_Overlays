@@ -145,6 +145,37 @@ When the app stops, it removes its boxes, so none are left frozen on the video.
 3. **Thicker when sure.** Draw objects above 80% with `bbox_thickness_thick()`.
 4. **Your own model.** Swap in the YOLOv5 model and output parsing from [computer vision lesson 5](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/).
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+Explain how lessons/04-boxes/app/main.c turns detections into bbox rectangles. Which coordinates does bbox expect, and when is the drawing actually shown?
+```
+
+**Change it.** This is exercise 2 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/04-boxes, draw boxes only for people, with the corners style from bbox. Check the bbox functions in .sdk/aarch64/include/bbox.h before you use them. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The style and color are set before `bbox_rectangle()`. They apply to the boxes added after them.
+- The app still logs every object it finds. Filtering what you draw doesn't need to change what you log.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+No boxes appear on the video, but the log shows people:
+<paste the log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot checked `bbox.h` as asked and added error checks to every bbox call. Our test camera only saw a plant, so it rightly drew nothing.
+
 ## If something goes wrong
 
 <details>

@@ -152,6 +152,37 @@ The [`legacy/`](legacy/) folder has this lesson's app written with the deprecate
 3. **Your own icon.** Draw a small lightning bolt next to the CPU graph with `cairo_move_to()` and a few `cairo_line_to()` calls.
 4. **Smoother.** Use `cairo_curve_to()` instead of straight lines between points.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+In lessons/03-graphics/app/main.c, how does the app keep the last values for the graph, and how does it scale them to the panel?
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/03-graphics, add a second line to the graph, in another color, for memory use from /proc/meminfo. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- Memory use is `MemTotal - MemAvailable`, as a percentage of `MemTotal`.
+- The two lines have different scales: memory in percent, CPU load scaled to its own maximum. Without a legend nobody can tell them apart. Ask for one, or a different title.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The memory line stays at 0. Here is what the app logs:
+<paste the log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot's version drew a blue memory line over the green CPU graph on an ARTPEC-8, with the title `CPU load / memory use (%)`, which suggests both are percentages.
+
 ## If something goes wrong
 
 <details>

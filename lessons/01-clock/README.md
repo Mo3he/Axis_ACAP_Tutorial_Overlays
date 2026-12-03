@@ -226,6 +226,37 @@ It has the same `appName`, so it replaces the Axoverlay 2 version on the camera.
 3. **Colors.** Make the text green, or the box fully opaque. What happens with an alpha of 0?
 4. **A countdown.** Show the seconds left until the next full hour.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+In lessons/01-clock/app/main.c, how does the app decide the size and position of the clock for each video stream? What happens when a new stream starts?
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/01-clock, show the date as YYYY-MM-DD on a second, smaller line under the time, and make the overlay taller to fit. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- Look at the video, not just the log: a wrong color or position builds and runs without an error.
+- In cairo the color is a setting that stays until you change it. The text color must be set again after drawing the background. In our first test, the assistant drew the time in the background's dark color, so it was almost invisible.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The date appears, but the time has disappeared. Here is the drawing code you changed:
+<paste the function>
+```
+
+> [!NOTE]
+> **What we saw.** With the current `AGENTS.md`, Copilot first made the same color mistake, found it in its own review, and fixed it. The result showed the time in white with the date below it.
+
 ## If something goes wrong
 
 <details>
