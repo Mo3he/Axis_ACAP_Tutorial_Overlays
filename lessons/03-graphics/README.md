@@ -2,7 +2,7 @@
 title: Graphics on the video
 summary: Draw a live graph, a gauge and a vector icon with Cairo paths. Shapes that scale to any stream and need no image files.
 time: 30 minutes
-needs: Lesson 2, and an ARTPEC-7, -8 or -9 camera
+needs: Lesson 2
 code: yes
 ---
 

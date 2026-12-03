@@ -20,9 +20,9 @@ Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 fi
 ## Which camera?
 
 > [!IMPORTANT]
-> Check your camera's chip first: run `cam.sh info` and look at `Soc`. Lessons 1 to 3 need ARTPEC-7, ARTPEC-8 or ARTPEC-9.
+> You need an Axis camera with an ARTPEC-7, -8 or -9 chip. Cameras with an Ambarella CV25 or CV75 chip only work with lesson 4. Run `cam.sh info` and look at `Soc` to see your chip.
 
-Lessons 1 to 3 work on Axis cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip and AXIS OS 11.11 up to 13: Axis's overlay APIs only exist on those chips (`cam.sh info` shows yours as `Soc`). On AXIS OS 11, install the **legacy** version of each lesson: its page shows how. Lesson 4 also works on Ambarella CV25 and CV75 cameras. It runs its detector on the AI accelerator of ARTPEC-8 and ARTPEC-9 cameras, and falls back to the much slower main processor on others.
+On AXIS OS 11, install the **legacy** version of each lesson: its page shows how.
 
 ## Two ways to draw
 

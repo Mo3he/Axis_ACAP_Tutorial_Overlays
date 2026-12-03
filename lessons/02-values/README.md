@@ -2,7 +2,7 @@
 title: Live values, your style
 summary: Show live readings from the camera in a styled panel, and let people choose its corner, colors and title in the camera's settings.
 time: 30 minutes
-needs: Lesson 1, and an ARTPEC-7, -8 or -9 camera
+needs: Lesson 1
 code: yes
 ---
 
