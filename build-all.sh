@@ -17,7 +17,7 @@ cd "$(dirname "$0")"
 ARCHES=${ARCHES:-"aarch64 armv7hf"}
 
 # Every lesson ships an identical build.sh; catch copies that drifted.
-# Lessons 1 to 3 also have a legacy/ version, built and released too.
+# Lessons 1 to 4 also have a legacy/ version, built and released too.
 scripts=$(ls lessons/*/build.sh lessons/*/legacy/build.sh)
 reference=$(echo "$scripts" | head -1)
 for script in $scripts; do

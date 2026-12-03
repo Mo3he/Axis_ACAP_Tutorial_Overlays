@@ -138,6 +138,42 @@ bbox_destroy(boxes);
 
 When the app stops, it removes its boxes, so none are left frozen on the video.
 
+## A legacy version, for AXIS OS 11
+
+On AXIS OS 11.11 the camera has bbox, but apps can't use it: the app stops with `Could not start the Bounding Box API: Resource temporarily unavailable`. The [`legacy/`](legacy/) folder has this lesson's app written for those cameras. It runs the same detector and draws the same boxes, with the older **axoverlay** API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip. We tested it on an ARTPEC-8 camera with AXIS OS 11.11, and with AXIS OS 12.11.
+
+Build it in the `legacy` folder, then install and start it:
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
+./build.sh
+cam.sh install build/Overlay_4_Boxes_legacy_1_0_0_aarch64.eap
+cam.sh start ov_boxes
+```
+
+### curl
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_4_Boxes_legacy_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_boxes"
+```
+<!-- /tabs -->
+
+It has the same `appName`, so it replaces the bbox version on the camera. What changes in the code:
+
+- **One overlay over the whole picture.** The app creates it once with `axoverlay_create_overlay()`, sized for the camera's largest picture. The camera scales it to every stream.
+- **Drawing is a callback.** After each frame the app stores the boxes and calls `axoverlay_redraw()`. The camera then calls the app's render function, which draws an outline for each box with Cairo.
+- **Draw in the overlay's size.** axoverlay has already scaled the Cairo context to the stream, so the render function multiplies the box fractions by the overlay's own width and height, not the stream's.
+- **GLib runs in the frame loop.** axoverlay works through GLib, so after each frame the loop runs `g_main_context_iteration()`, as in [computer vision lesson 4](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/).
+- **The manifest** asks for D-Bus access to `com.axis.Graphics2.*` and `com.axis.Overlay2.*`, as in the other legacy lessons.
+
 ## Try it yourself
 
 1. **Labels.** Add an Axoverlay 2 overlay per stream, as in lesson 1, that writes each object's name next to its box. bbox uses fractions of the picture; multiply by the overlay's width and height to get pixels. A full-picture overlay at 4K is about 33 MB per buffer, so keep it small: for example, a strip along the top with the names.
@@ -181,7 +217,7 @@ No boxes appear on the video, but the log shows people:
 <details>
 <summary><code>Could not start the Bounding Box API</code></summary>
 
-Check that the manifest puts the app in the `video` group.
+Check that the manifest puts the app in the `video` group. If the message ends with `Resource temporarily unavailable` and the camera has AXIS OS 11, use the [legacy version](#a-legacy-version-for-axis-os-11).
 
 </details>
 

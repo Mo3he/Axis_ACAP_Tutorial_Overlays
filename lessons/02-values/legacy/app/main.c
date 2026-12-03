@@ -100,6 +100,9 @@ static void rounded_box(cairo_t* cr, double x0, double y0, double x1, double y1,
     cairo_close_path(cr);
 }
 
+// The overlay's own size, as created: for the camera's largest picture.
+static gint overlay_w = 0, overlay_h = 0;
+
 static void render(gpointer cairo_context,
                    gint id,
                    struct axoverlay_stream_data* stream,
@@ -116,6 +119,11 @@ static void render(gpointer cairo_context,
     (void)y;
     (void)user_data;
     cairo_t* cr = cairo_context;
+
+    // axoverlay has already scaled the Cairo context to this stream, so draw
+    // in the overlay's own size, not the stream's width and height.
+    width  = overlay_w;
+    height = overlay_h;
     cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
     cairo_set_source_rgba(cr, 0, 0, 0, 0);
     cairo_paint(cr);
@@ -293,6 +301,8 @@ int main(void) {
     data.height     = (gint)(max_h * HEIGHT_FRACTION) / 16 * 16;
     data.colorspace = AXOVERLAY_COLORSPACE_ARGB32;
     app.overlay_id  = axoverlay_create_overlay(&data, NULL, &error);
+    overlay_w = data.width;
+    overlay_h = data.height;
     if (error) {
         syslog(LOG_ERR, "Could not create the overlay: %s", error->message);
         return EXIT_FAILURE;

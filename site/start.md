@@ -22,7 +22,7 @@ Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 fi
 > [!IMPORTANT]
 > Check your camera's chip first: run `cam.sh info` and look at `Soc`. Lessons 1 to 3 need ARTPEC-7, ARTPEC-8 or ARTPEC-9.
 
-Lessons 1 to 3 work on Axis cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip and AXIS OS 12.10 up to 13: Axis's overlay APIs only exist on those chips (`cam.sh info` shows yours as `Soc`). Lesson 4 also works on Ambarella CV25 and CV75 cameras. It runs its detector on the AI accelerator of ARTPEC-8 and ARTPEC-9 cameras, and falls back to the much slower main processor on others.
+Lessons 1 to 3 work on Axis cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip and AXIS OS 12.10 up to 13: Axis's overlay APIs only exist on those chips (`cam.sh info` shows yours as `Soc`). On AXIS OS 11.11, install the **legacy** version of each lesson: its page shows how. Lesson 4 also works on Ambarella CV25 and CV75 cameras. It runs its detector on the AI accelerator of ARTPEC-8 and ARTPEC-9 cameras, and falls back to the much slower main processor on others.
 
 ## Two ways to draw
 
@@ -31,4 +31,4 @@ Lessons 1 to 3 work on Axis cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip 
 | **Axoverlay 2** | 1 to 3 | Anything you can draw with Cairo: text, shapes, graphs, panels |
 | **bbox** | 4 | Boxes and lines that follow objects, without any drawing code |
 
-Axoverlay 2 replaces the older **axoverlay** API, which Axis marks as deprecated from AXIS OS 12.11. You will still meet the older API in examples, so lessons 1 to 3 also include a version written with it, in a `legacy` folder.
+Axoverlay 2 replaces the older **axoverlay** API, which Axis marks as deprecated from AXIS OS 12.11. You will still meet the older API in examples, and AXIS OS 11 needs it, so every lesson also includes a version written with it, in a `legacy` folder.

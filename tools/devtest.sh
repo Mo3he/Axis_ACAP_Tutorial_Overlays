@@ -99,9 +99,24 @@ for spec in "${CAMS[@]}"; do
 		[ -f "$eap" ] || continue
 		app=$(tar xzf "$eap" -O manifest.json | sed -n 's/.*"appName": *"\([^"]*\)".*/\1/p' | head -1)
 		echo "  -- $(basename "$eap") ($app)"
-		# Axoverlay (both versions) only exists on ARTPEC-7, -8 and -9.
-		case "$app:$soc" in
-		ov_clock:*Artpec* | ov_values:*Artpec* | ov_graphics:*Artpec* | ov_boxes:*) ;;
+		# Axoverlay (both versions) only exists on ARTPEC-7, -8 and -9. Lesson
+		# 4's bbox version also runs on other chips; its legacy version doesn't.
+		# On AXIS OS 11 apps can't use Axoverlay 2 or bbox; the lessons send
+		# those cameras to the legacy versions instead.
+		case "$firmware:$(basename "$eap")" in
+		11.*:*legacy*) ;;
+		11.*:Overlay_* | 11.*:signed_Overlay_*)
+			echo "    skip (AXIS OS $firmware: use the legacy version)"
+			continue
+			;;
+		esac
+		case "$app:$soc:$(basename "$eap")" in
+		*:*Artpec*:*) ;;
+		ov_boxes:*:*legacy*)
+			echo "    skip (no axoverlay on $soc)"
+			continue
+			;;
+		ov_boxes:*) ;;
 		ov_*)
 			echo "    skip (no overlay API on $soc)"
 			continue

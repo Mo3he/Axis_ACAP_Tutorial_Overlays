@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+- New: a legacy version of lesson 4 (1.0.0), which draws the detector's boxes with the older axoverlay API and Cairo. On AXIS OS 11.11 apps can't use bbox, so every lesson now has a version that works there; tested on an AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11, and with AXIS OS 12.11.
+- The legacy versions of lessons 1 to 3 (1.0.1) draw at the right size in every stream. axoverlay already scales its Cairo context to each stream, and the apps scaled again, so in streams smaller than the camera's largest picture the clock, panel and graph came out too small.
+- The lessons say which version to use on AXIS OS 11, and their troubleshooting explains `undefined symbol: axo_get_aligned_size` and `Could not start the Bounding Box API`.
+
 ## AI assistants, December 2026
 
 - Every lesson ends with a new *Build it with AI* section: prompts to understand the app, change it (one of the *Try it yourself* exercises) and debug it, and what to check. Each *change* prompt was run with GitHub Copilot, built, and tested on a camera; the sections say what we saw, including the assistant's mistakes.

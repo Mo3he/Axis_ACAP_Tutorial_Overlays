@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Overlays</a>
-      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li class="current"><a href="../04-boxes/" aria-current="page"><span class="num">4</span>Draw what the detector sees</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li class="current"><a href="../04-boxes/" aria-current="page"><span class="num">4</span>Draw what the detector sees</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#a-legacy-version-for-axis-os-11">A legacy version, for AXIS OS 11</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -138,6 +138,27 @@ larodModel* pp = create_preprocessing(conn, frame_w, frame_h, frame_pitch, model
 bbox_commit(boxes, 0);
 bbox_destroy(boxes);</code></pre></div>
 <p>When the app stops, it removes its boxes, so none are left frozen on the video.</p>
+<h2 id="a-legacy-version-for-axis-os-11"><a class="anchor" href="#a-legacy-version-for-axis-os-11" aria-hidden="true">#</a>A legacy version, for AXIS OS 11</h2>
+<p>On AXIS OS 11.11 the camera has bbox, but apps can&#39;t use it: the app stops with <code>Could not start the Bounding Box API: Resource temporarily unavailable</code>. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/04-boxes/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written for those cameras. It runs the same detector and draws the same boxes, with the older <strong>axoverlay</strong> API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip. We tested it on an ARTPEC-8 camera with AXIS OS 11.11, and with AXIS OS 12.11.</p>
+<p>Build it in the <code>legacy</code> folder, then install and start it:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
+./build.sh
+cam.sh install build/Overlay_4_Boxes_legacy_1_0_0_aarch64.eap
+cam.sh start ov_boxes</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_4_Boxes_legacy_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_boxes&quot;</code></pre></div>
+</div></div><p>It has the same <code>appName</code>, so it replaces the bbox version on the camera. What changes in the code:</p>
+<ul>
+<li><strong>One overlay over the whole picture.</strong> The app creates it once with <code>axoverlay_create_overlay()</code>, sized for the camera&#39;s largest picture. The camera scales it to every stream.</li>
+<li><strong>Drawing is a callback.</strong> After each frame the app stores the boxes and calls <code>axoverlay_redraw()</code>. The camera then calls the app&#39;s render function, which draws an outline for each box with Cairo.</li>
+<li><strong>Draw in the overlay&#39;s size.</strong> axoverlay has already scaled the Cairo context to the stream, so the render function multiplies the box fractions by the overlay&#39;s own width and height, not the stream&#39;s.</li>
+<li><strong>GLib runs in the frame loop.</strong> axoverlay works through GLib, so after each frame the loop runs <code>g_main_context_iteration()</code>, as in <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/">computer vision lesson 4</a>.</li>
+<li><strong>The manifest</strong> asks for D-Bus access to <code>com.axis.Graphics2.*</code> and <code>com.axis.Overlay2.*</code>, as in the other legacy lessons.</li>
+</ul>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Labels.</strong> Add an Axoverlay 2 overlay per stream, as in lesson 1, that writes each object&#39;s name next to its box. bbox uses fractions of the picture; multiply by the overlay&#39;s width and height to get pixels. A full-picture overlay at 4K is about 33 MB per buffer, so keep it small: for example, a strip along the top with the names.</li>
@@ -163,7 +184,7 @@ bbox_destroy(boxes);</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not start the Bounding Box API</code></summary><p>Check that the manifest puts the app in the <code>video</code> group.</p>
+<summary><code>Could not start the Bounding Box API</code></summary><p>Check that the manifest puts the app in the <code>video</code> group. If the message ends with <code>Resource temporarily unavailable</code> and the camera has AXIS OS 11, use the <a href="#a-legacy-version-for-axis-os-11">legacy version</a>.</p>
 </details><details>
 <summary>The boxes are shifted or too narrow</summary><p>The frames and the video have different shapes. If your camera&#39;s video is 4:3, ask VDO for 4:3 frames, such as 512x384, so the model sees the same picture as the video.</p>
 </details><details>

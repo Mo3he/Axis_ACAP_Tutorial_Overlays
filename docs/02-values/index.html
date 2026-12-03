@@ -200,7 +200,8 @@ cairo_move_to(cr, width - m - pad - e.x_advance, baseline);
 cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></pre></div>
 <p><code>cairo_text_extents()</code> measures text before drawing it. <code>x_advance</code> is how far the text reaches, so starting it that far from the right edge lines all the values up on the right.</p>
 <h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
-<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_2_Values_legacy_1_0_0_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_values</code> as the app name; lesson 1 also explains the differences.</p>
+<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_2_Values_legacy_1_0_1_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_values</code> as the app name; lesson 1 also explains the differences.</p>
+<p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A fifth reading.</strong> Add the number of running processes (the fourth field of <code>/proc/loadavg</code>, such as <code>3/180</code>).</li>
@@ -226,6 +227,8 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></p
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The camera&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the camera to AXIS OS 12.10 or newer.</p>
+</details><details>
 <summary><code>Error setting 'root.ov_values.Position'</code></summary><p>The value isn&#39;t in the <code>enum</code> list. Values are case-sensitive: <code>topRight</code>, not <code>TopRight</code>.</p>
 </details><details>
 <summary>A changed <code>enum</code> list doesn't show up</summary><p>The camera keeps a setting&#39;s definition when you upgrade an app. Remove the app, then install it again.</p>

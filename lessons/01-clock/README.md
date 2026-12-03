@@ -181,7 +181,11 @@ Cairo finds fonts with **fontconfig**, which keeps a cache. An app may only writ
 
 ## The older axoverlay API
 
-Before Axoverlay 2, apps used **axoverlay** (`axoverlay.h`). Axis has deprecated it since AXIS OS 12.11 and recommends Axoverlay 2 for new apps, but you'll still find it in older code and examples, and it still works. The [`legacy/`](legacy/) folder has this lesson's clock written with it, ready to build and compare:
+Before Axoverlay 2, apps used **axoverlay** (`axoverlay.h`). Axis has deprecated it since AXIS OS 12.11 and recommends Axoverlay 2 for new apps, but you'll still find it in older code and examples, and it still works. The [`legacy/`](legacy/) folder has this lesson's clock written with it, ready to build and compare.
+
+**On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.
+
+Build it in the `legacy` folder:
 
 ```sh
 cd legacy
@@ -194,14 +198,14 @@ Then install and start it:
 ### cam.sh
 
 ```sh
-cam.sh install build/Overlay_1_Clock_legacy_1_0_0_aarch64.eap
+cam.sh install build/Overlay_1_Clock_legacy_1_0_1_aarch64.eap
 cam.sh start ov_clock
 ```
 
 ### curl
 
 ```sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_legacy_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_legacy_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_clock"
@@ -269,7 +273,7 @@ Check that the manifest has the `overlay` resource above, and that the camera ha
 <details>
 <summary><code>undefined symbol: axo_get_aligned_size</code></summary>
 
-The camera's AXIS OS is older than Axoverlay 2, which needs AXIS OS 12.10 or newer. Upgrade AXIS OS on the camera.
+The camera's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the camera to AXIS OS 12.10 or newer.
 
 </details>
 

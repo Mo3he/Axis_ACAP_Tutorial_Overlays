@@ -184,7 +184,9 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned
 
 ## The older axoverlay API
 
-The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it installs as `Overlay_2_Values_legacy_1_0_0_aarch64.eap`. Install and start it the same way as [lesson 1's legacy clock](../01-clock/README.md#the-older-axoverlay-api), with `ov_values` as the app name; lesson 1 also explains the differences.
+The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it installs as `Overlay_2_Values_legacy_1_0_1_aarch64.eap`. Install and start it the same way as [lesson 1's legacy clock](../01-clock/README.md#the-older-axoverlay-api), with `ov_values` as the app name; lesson 1 also explains the differences.
+
+**On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.
 
 ## Try it yourself
 
@@ -225,6 +227,13 @@ The temperature never turns red, even with the limit at 20 °C. The log says:
 > **What we saw.** Copilot also handled a temperature that can't be read: it then stays white.
 
 ## If something goes wrong
+
+<details>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary>
+
+The camera's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the camera to AXIS OS 12.10 or newer.
+
+</details>
 
 <details>
 <summary><code>Error setting 'root.ov_values.Position'</code></summary>
