@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+- Lesson 4 and its legacy version (1.0.1): the package's `LICENSE`, which the camera shows, now also says where the model comes from and has its Apache-2.0 license.
+
 ## 1.1.2
 
 - New: a legacy version of lesson 4 (1.0.0), which draws the detector's boxes with the older axoverlay API and Cairo. On AXIS OS 11.11 apps can't use bbox, so every lesson now has a version that works there; tested on an AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11, and with AXIS OS 12.11.

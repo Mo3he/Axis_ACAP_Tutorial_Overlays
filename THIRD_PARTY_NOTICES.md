@@ -4,7 +4,7 @@ The lesson packages (`.eap`) contain code from this repository and, in lesson 4,
 
 ## Model and labels in lesson 4's package
 
-Downloaded by the lesson's `Dockerfile` from a pinned commit of [google-coral/test_data](https://github.com/google-coral/test_data) and checked with SHA-256.
+Downloaded by the lesson's `Dockerfile` (and the legacy version's) from a pinned commit of [google-coral/test_data](https://github.com/google-coral/test_data) and checked with SHA-256, with that repository's Apache-2.0 license. Where they come from and the license text are added to the package's `LICENSE`, which the camera shows.
 
 | Component | License |
 | --- | --- |
