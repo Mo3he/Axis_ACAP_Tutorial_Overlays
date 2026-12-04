@@ -235,6 +235,13 @@ Each frame takes as long as the detector, about 110 ms on ARTPEC-8 and less on A
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`bounding-box`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/bounding-box): drawing boxes with bbox.
+- [`object-detection`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection): the SSD MobileNet detector the boxes come from.
+
 ## Next
 
 That's the Overlays track. The [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) sends what your apps see and measure to other systems, such as MQTT and Home Assistant, and the [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/) goes deeper into the detector behind this lesson.

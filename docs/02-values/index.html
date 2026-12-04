@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Overlays</a>
-      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li class="current"><a href="../02-values/" aria-current="page"><span class="num">2</span>Live values, your style</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#the-older-axoverlay-api">The older axoverlay API</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
+      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li class="current"><a href="../02-values/" aria-current="page"><span class="num">2</span>Live values, your style</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#the-older-axoverlay-api">The older axoverlay API</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -234,7 +234,13 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></p
 <summary>A changed <code>enum</code> list doesn't show up</summary><p>The camera keeps a setting&#39;s definition when you upgrade an app. Remove the app, then install it again.</p>
 </details><details>
 <summary>The log says <code>TextColor '...' is not like #ffcc00</code></summary><p>The color must be <code>#</code> and exactly six hexadecimal digits. On the command line, put it in quotes: an unquoted <code>#</code> starts a comment in the shell.</p>
-</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2" target="_blank" rel="noopener"><code>axoverlay2</code></a>: drawing on the video with Axoverlay 2.</li>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay" target="_blank" rel="noopener"><code>axoverlay</code></a>: the same with the legacy axoverlay API.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p><a href="../03-graphics/">Lesson 3</a> goes beyond text: a graph, a gauge and an icon, all drawn with Cairo paths.</p>
 
       <nav class="pager" aria-label="Lesson navigation">

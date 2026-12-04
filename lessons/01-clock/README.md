@@ -305,6 +305,13 @@ fontconfig couldn't write its cache. Check the `XDG_CACHE_HOME` line, and that i
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`axoverlay2`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2): drawing on the video with Axoverlay 2.
+- [`axoverlay`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay): the same with the legacy axoverlay API.
+
 ## Next
 
 In [lesson 2](../02-values/README.md) the overlay shows live readings from the camera, and its position and colors become settings.

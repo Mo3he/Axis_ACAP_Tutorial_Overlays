@@ -208,6 +208,13 @@ Paths continue until they are stroked or filled. Start a separate shape with `ca
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`axoverlay2`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2): drawing on the video with Axoverlay 2.
+- [`axoverlay`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay): the same with the legacy axoverlay API.
+
 ## Next
 
 In [lesson 4](../04-boxes/README.md) the overlay shows what an AI model sees: boxes around the objects it detects.

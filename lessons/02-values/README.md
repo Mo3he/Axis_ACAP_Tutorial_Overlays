@@ -256,6 +256,13 @@ The color must be `#` and exactly six hexadecimal digits. On the command line, p
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`axoverlay2`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2): drawing on the video with Axoverlay 2.
+- [`axoverlay`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay): the same with the legacy axoverlay API.
+
 ## Next
 
 [Lesson 3](../03-graphics/README.md) goes beyond text: a graph, a gauge and an icon, all drawn with Cairo paths.
