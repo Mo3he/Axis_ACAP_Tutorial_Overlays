@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lesson 2 and its legacy version: a setting change no longer takes 20 seconds or more to answer. The app read its settings while the camera was still reporting the changes, which blocked both until a timeout; it now waits 300 ms first, as in [Foundations lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/). Found by the device tests.
+
 ## 1.1.3
 
 - Lesson 4 and its legacy version (1.0.1): the package's `LICENSE`, which the camera shows, now also says where the model comes from and has its Apache-2.0 license.
