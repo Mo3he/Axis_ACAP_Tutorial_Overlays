@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Lesson 2: a note that the first settings change after the app starts can take up to a minute to show.
 - Lesson 2 and its legacy version: a setting change no longer takes 20 seconds or more to answer. The app read its settings while the camera was still reporting the changes, which blocked both until a timeout; it now waits 300 ms first, as in [Foundations lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/). Found by the device tests.
 
 ## 1.1.3

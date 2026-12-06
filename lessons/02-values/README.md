@@ -116,6 +116,9 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 Go to **Apps**, open the menu of **Overlay 2 Values** and choose **Settings**. `Position` is a list, because the manifest says it's an `enum`.
 <!-- /tabs -->
 
+> [!NOTE]
+> The app reads its settings in its frame loop. Right after it starts, the first change can take up to a minute to show; after that, changes show within a few seconds.
+
 The panel jumps to the top-right corner, in yellow, at once.
 
 > [!NOTE]
