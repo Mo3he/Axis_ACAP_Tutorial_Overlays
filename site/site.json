@@ -1,6 +1,9 @@
 {
   "repo": "Mo3he/Axis_ACAP_Tutorial_Overlays",
-  "hub": { "repo": "Mo3he/Axis_ACAP_Tutorials" },
+  "hue": 325,
+  "hub": {
+    "repo": "Mo3he/Axis_ACAP_Tutorials"
+  },
   "title": "Overlays on Axis cameras | Learn ACAP",
   "shortTitle": "Overlays",
   "kicker": "Learn ACAP · Overlays track",
