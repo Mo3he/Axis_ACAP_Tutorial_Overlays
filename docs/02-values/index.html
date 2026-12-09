@@ -117,12 +117,12 @@
 </div></div><p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
-cam.sh install build/Overlay_2_Values_1_1_1_aarch64.eap
+cam.sh install build/Overlay_2_Values_1_1_2_aarch64.eap
 cam.sh start ov_values
 cam.sh logs ov_values</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_2_Values_1_1_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_2_Values_1_1_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_values&quot;
@@ -207,7 +207,7 @@ cairo_move_to(cr, width - m - pad - e.x_advance, baseline);
 cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></pre></div>
 <p><code>cairo_text_extents()</code> measures text before drawing it. <code>x_advance</code> is how far the text reaches, so starting it that far from the right edge lines all the values up on the right.</p>
 <h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
-<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_2_Values_legacy_1_0_1_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_values</code> as the app name; lesson 1 also explains the differences.</p>
+<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_2_Values_legacy_1_0_2_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_values</code> as the app name; lesson 1 also explains the differences.</p>
 <p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>

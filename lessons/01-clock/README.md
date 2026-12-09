@@ -198,14 +198,14 @@ Then install and start it:
 ### cam.sh
 
 ```sh
-cam.sh install build/Overlay_1_Clock_legacy_1_0_1_aarch64.eap
+cam.sh install build/Overlay_1_Clock_legacy_1_0_2_aarch64.eap
 cam.sh start ov_clock
 ```
 
 ### curl
 
 ```sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_legacy_1_0_1_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_legacy_1_0_2_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_clock"

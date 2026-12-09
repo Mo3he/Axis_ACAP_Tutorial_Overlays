@@ -64,7 +64,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
-cam.sh install build/Overlay_2_Values_1_1_1_aarch64.eap
+cam.sh install build/Overlay_2_Values_1_1_2_aarch64.eap
 cam.sh start ov_values
 cam.sh logs ov_values
 ```
@@ -74,7 +74,7 @@ cam.sh logs ov_values
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_2_Values_1_1_1_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_2_Values_1_1_2_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_values"
@@ -187,7 +187,7 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned
 
 ## The older axoverlay API
 
-The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it installs as `Overlay_2_Values_legacy_1_0_1_aarch64.eap`. Install and start it the same way as [lesson 1's legacy clock](../01-clock/README.md#the-older-axoverlay-api), with `ov_values` as the app name; lesson 1 also explains the differences.
+The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it installs as `Overlay_2_Values_legacy_1_0_2_aarch64.eap`. Install and start it the same way as [lesson 1's legacy clock](../01-clock/README.md#the-older-axoverlay-api), with `ov_values` as the app name; lesson 1 also explains the differences.
 
 **On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.
 

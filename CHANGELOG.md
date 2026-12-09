@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.4
 
+- Lesson apps in this release: Values 1.1.2; legacy Clock, Values, Graphics and Boxes 1.0.2. Clock 1.1.1, Graphics 1.1.1 and Boxes 1.0.1 are unchanged.
 - The legacy apps (for AXIS OS 11) declare AXIS OS 11.11 as their minimum (`compatibleOsVersions`); they declared 12.10.68, the Axoverlay 2 apps' minimum.
 - Lesson 2: a note that the first settings change after the app starts can take up to a minute to show.
 - Lesson 2 and its legacy version: a setting change no longer takes 20 seconds or more to answer. The app read its settings while the camera was still reporting the changes, which blocked both until a timeout; it now waits 300 ms first, as in [Foundations lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/). Found by the device tests.

@@ -150,7 +150,7 @@ Build it in the `legacy` folder, then install and start it:
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
 ./build.sh
-cam.sh install build/Overlay_4_Boxes_legacy_1_0_1_aarch64.eap
+cam.sh install build/Overlay_4_Boxes_legacy_1_0_2_aarch64.eap
 cam.sh start ov_boxes
 ```
 
@@ -159,7 +159,7 @@ cam.sh start ov_boxes
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_4_Boxes_legacy_1_0_1_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_4_Boxes_legacy_1_0_2_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_boxes"
