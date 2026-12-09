@@ -1,7 +1,7 @@
 ---
 title: A clock on the video
 summary: Draw your own text on the live video with Axoverlay 2 and Cairo, and keep it up to date. The basis of every overlay app.
-time: 30 minutes
+time: 30 to 60 minutes
 needs: Foundations lessons 0 to 3
 code: yes
 ---

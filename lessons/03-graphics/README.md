@@ -1,7 +1,7 @@
 ---
 title: Graphics on the video
 summary: Draw a live graph, a gauge and a vector icon with Cairo paths. Shapes that scale to any stream and need no image files.
-time: 30 minutes
+time: 30 to 60 minutes
 needs: Lesson 2
 code: yes
 ---
@@ -22,6 +22,8 @@ Text tells people a number; graphics show them at a glance whether it's normal. 
 - a line graph of the CPU load average over the last minute
 - a thermometer icon
 - a gauge for the chip temperature, green when cool and red when hot
+
+![Inside the camera, every second the app, ov_graphics: 1, reads the CPU load from /proc/loadavg and the temperature from /sys, and keeps the last 60 load values. 2, draws one panel with Cairo: a line graph of the load history, a thermometer icon, and a gauge of the temperature. 3, submits it to each stream's overlay. 4, the overlay service blends it into the stream.](images/how-it-works.webp)
 
 ![A dark panel with a green line graph titled CPU load, last minute, a red and white thermometer, and a round gauge reading 53°](images/graphics.webp "The panel on the live video")
 

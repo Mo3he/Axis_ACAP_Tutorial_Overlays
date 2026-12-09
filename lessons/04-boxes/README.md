@@ -1,7 +1,7 @@
 ---
 title: Draw what the detector sees
 summary: Run an object detector on the AI accelerator and draw a box around everything it finds, on the live video, with the Bounding Box API.
-time: 30 minutes
+time: 30 to 60 minutes
 needs: Lesson 3, and lesson 3 of the computer vision track
 code: yes
 ---
@@ -21,6 +21,8 @@ The [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-det
 ![A yellow box drawn around a potted plant in the live video of an office](images/boxes.webp "The detector's box around the plant, drawn by the camera on the live video")
 
 You could draw boxes with Axoverlay 2, like lessons 1 to 3. But the camera has a simpler API made for exactly this: **bbox**. You give it rectangles in fractions of the picture, and the camera draws them in every stream, at every resolution, with no Cairo and no overlay per stream. bbox also works on more cameras: besides ARTPEC-7, -8 and -9, it runs on Ambarella CV25 and CV75 chips, which have no Axoverlay.
+
+![Inside the camera: 1, VDO gives the app, ov_boxes, a wide 512x288 frame. 2, the app hands it to larod, which squeezes it into the model's 300x300 square and runs the SSD MobileNet v2 detector on the AI accelerator, or on the main processor when the camera has none. 3, the detector returns boxes, in fractions of the whole picture; the app keeps those above MinConfidence. 4, the app gives them to the Bounding Box API with bbox_clear, bbox_rectangle and bbox_commit. 5, the camera draws the boxes in every stream.](images/how-it-works.webp)
 
 | | Axoverlay 2 (lessons 1 to 3) | bbox (this lesson) |
 | --- | --- | --- |

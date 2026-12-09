@@ -1,7 +1,7 @@
 ---
 title: Live values, your style
 summary: Show live readings from the camera in a styled panel, and let people choose its corner, colors and title in the camera's settings.
-time: 30 minutes
+time: 30 to 60 minutes
 needs: Lesson 1
 code: yes
 ---
@@ -34,6 +34,8 @@ The readings come straight from Linux, the same files any Linux program reads:
 | CPU load | `/proc/loadavg`: how many programs on average want the processor |
 | Memory | `/proc/meminfo`: `MemTotal` and `MemAvailable` |
 | Uptime | `/proc/uptime`: seconds since the camera started |
+
+![Inside the camera: 1, every two seconds the app, ov_values, reads the temperature, load, memory and uptime from Linux files in /proc and /sys. 2, it draws the panel and submits it to each stream's overlay. 3, when someone changes the Title, Position, TextColor or BackgroundOpacity setting, the camera tells the app. 4, it moves the overlays with axo_adjust_overlay and redraws them. The overlay service blends the panel into every stream.](images/how-it-works.webp)
 
 ![A see-through dark panel titled Camera with Temperature 53.0 °C, CPU load 2.84, Memory 87 % and Uptime 4d 09:50](images/values.webp "The panel on the live video")
 
