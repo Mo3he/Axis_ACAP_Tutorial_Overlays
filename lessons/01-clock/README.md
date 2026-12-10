@@ -289,7 +289,6 @@ cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/01-clock/exercise
 
    </details>
 
-
 <!-- /exercise-steps -->
 
 The exercise builds with the TODOs open. Until TODO 1, the camera doesn't let the app use the overlay service: it logs `Could not start Axoverlay 2: ... Unauthorized Access` and stops, again and again, until the camera gives up and shows it as stopped. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
