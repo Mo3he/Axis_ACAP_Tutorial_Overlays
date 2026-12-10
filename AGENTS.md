@@ -9,7 +9,7 @@ Foundations lesson 6 (<https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/>) expl
 - Lessons 1 to 3 use **Axoverlay 2** (`axoverlay2.h`) and draw with cairo. Axoverlay 2 and the older axoverlay exist only on ARTPEC-7, -8 and -9 cameras. Lesson 4 uses **bbox** (`bbox.h`), which also works on CV25 and CV75 cameras.
 - The `legacy/` folder in every lesson has the same app written for the older `axoverlay.h` API, for AXIS OS 11 and for comparison. Don't mix the APIs in one app. In a legacy render callback, axoverlay has already scaled the Cairo context to the stream: draw in the overlay's own size, not the callback's `width` and `height`.
 - Overlays are created per video stream, and their size and position depend on the stream's resolution and rotation. Look up the exact functions in `.sdk/aarch64/include/axoverlay2.h` instead of assuming how they work.
-- Lessons 1 to 3 run a `GMainLoop`; only lesson 2 registers a settings callback. Lesson 4 runs a `while (running)` frame loop like the computer vision track, quits through `signal()` handlers, and reads its settings with `ax_parameter_get()` in the loop.
+- Lessons 1 to 3 run a `GMainLoop`; only lesson 2 registers a settings callback. Lesson 4 runs a `while (running)` frame loop like the computer vision track, quits through `signal()` handlers, and keeps `MinConfidence` up to date with a settings callback, delivered by `g_main_context_iteration()` in the loop. Never call `ax_parameter_get()` in the frame loop: right after several settings are saved at once it can block for a minute.
 - Overlay buffers are large (a full 4K overlay is about 33 MB). Keep overlays as small as the content needs.
 
 ## How the apps are built

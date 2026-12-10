@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Lesson apps: Boxes 1.0.2, legacy Boxes 1.0.3.
+- Lesson 4 and its legacy version: a `MinConfidence` change shows within a second. The app no longer asks the camera for it once a second: right after several settings were saved at once, `ax_parameter_get` took a whole minute to answer, and the app drew no boxes meanwhile. Now the camera calls the app when it changes, as in lesson 2.
+
 ## 1.1.4
 
 - Lesson apps in this release: Values 1.1.2; legacy Clock, Values, Graphics and Boxes 1.0.2. Clock 1.1.1, Graphics 1.1.1 and Boxes 1.0.1 are unchanged.
