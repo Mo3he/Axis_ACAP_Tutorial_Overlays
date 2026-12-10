@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lesson 1 has a fill-in-the-TODO exercise (*Build it yourself*): the lesson's app with six pieces taken out, each with a hint, and `check.sh`, which shows where your files differ from the lesson's. Made by `tools/exercises.mjs`, as in the Foundations track.
+
 ## 1.1.5
 
 - Lesson apps in this release: Boxes 1.0.2, legacy Boxes 1.0.3. Clock 1.1.1, Values 1.1.2, Graphics 1.1.1 and legacy Clock, Values and Graphics 1.0.2 are unchanged.
