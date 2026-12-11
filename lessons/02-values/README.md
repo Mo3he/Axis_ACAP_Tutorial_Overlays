@@ -108,9 +108,9 @@ cam.sh set ov_values Title 'Test room'
 
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
-  --data-urlencode "root.ov_values.Position=topRight" \
-  --data-urlencode "root.ov_values.TextColor=#ffcc00" \
-  --data-urlencode "root.ov_values.Title=Test room"
+  --data-urlencode 'root.ov_values.Position=topRight' \
+  --data-urlencode 'root.ov_values.TextColor=#ffcc00' \
+  --data-urlencode 'root.ov_values.Title=Test room'
 ```
 
 ### Web page

@@ -125,25 +125,25 @@ for spec in "${CAMS[@]}"; do
 		# A copy with other vendor details can't be upgraded in place.
 		cam remove "$app" >/dev/null 2>&1
 		mark_log "$app"
-		check "installs" sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
-		check "starts" sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
+		check installs sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
+		check starts sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
 		case "$app" in
 		ov_clock)
-			check "starts drawing" log_has ov_clock "Clock overlay .* on a .* camera\|Clock ready"
+			check 'starts drawing' log_has ov_clock 'Clock overlay .* on a .* camera\|Clock ready'
 			;;
 		ov_values)
-			check "reads its settings" log_has ov_values "Settings: Title="
-			check "reads the camera" log_has ov_values "Values overlay .*Temperature\|Values: Temperature"
+			check 'reads its settings' log_has ov_values 'Settings: Title='
+			check 'reads the camera' log_has ov_values 'Values overlay .*Temperature\|Values: Temperature'
 			cam set ov_values Position topRight >/dev/null
-			check "moves on a changed setting" log_has ov_values "Position=topRight" 90
+			check 'moves on a changed setting' log_has ov_values 'Position=topRight' 90
 			cam set ov_values Position bottomLeft >/dev/null
 			;;
 		ov_graphics)
-			check "starts drawing" log_has ov_graphics "Graphics overlay .* CPU load\|Graphics ready: CPU load"
+			check 'starts drawing' log_has ov_graphics 'Graphics overlay .* CPU load\|Graphics ready: CPU load'
 			;;
 		ov_boxes)
-			check "loads the model" log_has ov_boxes "Model loaded in" 180
-			check "detects and draws" log_has ov_boxes "ms\\] [0-9]* object"
+			check 'loads the model' log_has ov_boxes 'Model loaded in' 180
+			check 'detects and draws' log_has ov_boxes 'ms\] [0-9]* object'
 			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1
