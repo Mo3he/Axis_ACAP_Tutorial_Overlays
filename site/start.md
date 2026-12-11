@@ -20,7 +20,7 @@ Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 fi
 ## Which camera?
 
 > [!IMPORTANT]
-> You need an Axis camera with an ARTPEC-7, -8 or -9 chip. Cameras with an Ambarella CV25 or CV75 chip only work with lesson 4. Run `cam.sh info` and look at `Soc` to see your chip.
+> You need an Axis device with video and an ARTPEC-7, -8 or -9 chip. Cameras with an Ambarella CV25 or CV75 chip only work with lesson 4. Run `cam.sh info` and look at `Soc` to see your chip.
 
 On AXIS OS 11, install the **legacy** version of each lesson: its page shows how.
 

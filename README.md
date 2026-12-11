@@ -6,7 +6,7 @@
 [![Sponsor](https://img.shields.io/badge/Sponsor%20My%20Work-EA4AAA?style=flat&logo=github&logoColor=white)](https://github.com/sponsors/Mo3he)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mo3he)
 
-Hands-on tutorials for drawing on the live video of Axis cameras with [ACAP](https://developer.axis.com/acap/): text, live readings, graphics and the boxes of an object detector. Every lesson is a small app in C.
+Hands-on tutorials for drawing on the live video of Axis devices with [ACAP](https://developer.axis.com/acap/): text, live readings, graphics and the boxes of an object detector. Every lesson is a small app in C.
 
 **[Read the tutorials](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/)**
 
