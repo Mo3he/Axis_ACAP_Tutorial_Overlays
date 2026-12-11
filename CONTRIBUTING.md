@@ -39,7 +39,7 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 
 - `appName` is `ov_<name>` in this repository; `friendlyName` uses letters, digits, spaces, `-` and `_` only (a colon breaks the package file name).
 - Manifest schema `2.0.0`, non-root (no `user` field), `compatibleOsVersions` from `12.10.68` to `13`.
-- Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`.
+- Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`; the CI build takes those from the repository variables `ACAP_VENDOR` and `ACAP_VENDOR_ID`, so its release drafts can be signed.
 - Apps never listen on a network interface; web APIs listen on `127.0.0.1` behind `reverseProxy`.
 - Compile with `-Wall -Wextra -Werror`, and log every failure with the reason.
 - Overlay apps use Axoverlay 2: the manifest sets `resources.overlay` to `{"enabled": true, "required": true}`, and the app makes one overlay per stream, sized as a fraction of the stream and passed through `axo_get_aligned_size()`. They set `XDG_CACHE_HOME` to their `localdata` folder before using Cairo.
