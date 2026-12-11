@@ -33,7 +33,7 @@ Your app never touches the video itself. It works with two camera services:
 
 ## Build, install and run
 
-This track builds on the [ACAP Foundations](https://axis.mohome.net/Axis_ACAP_Tutorials/): do lessons 0 to 3 there first (lesson 5, debugging, is recommended too). They set up Docker or Podman, `camera.env` and `cam.sh`, and teach settings and events.
+This track builds on the [ACAP Foundations](https://axis.mohome.net/Axis_ACAP_Tutorials/): do lessons 0 to 3 there first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). They set up Docker or Podman, `camera.env` and `cam.sh`, and teach settings and events.
 
 Open a terminal and load your camera settings, so `cam.sh` works:
 
@@ -295,7 +295,7 @@ The exercise builds with the TODOs open. Until TODO 1, the camera doesn't let th
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
@@ -312,7 +312,7 @@ In lessons/01-clock, show the date as YYYY-MM-DD on a second, smaller line under
 **Check its work** before you keep it:
 
 - Look at the video, not just the log: a wrong color or position builds and runs without an error.
-- In cairo the color is a setting that stays until you change it. The text color must be set again after drawing the background. In our first test, the assistant drew the time in the background's dark color, so it was almost invisible.
+- In Cairo the color is a setting that stays until you change it. The text color must be set again after drawing the background. In our first test, the assistant drew the time in the background's dark color, so it was almost invisible.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
 

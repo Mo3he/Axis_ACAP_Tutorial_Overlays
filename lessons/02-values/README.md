@@ -119,9 +119,9 @@ Go to **Apps**, open the menu of **Overlay 2 Values** and choose **Settings**. `
 <!-- /tabs -->
 
 > [!NOTE]
-> The app reads its settings in its frame loop. Right after it starts, the first change can take up to a minute to show; after that, changes show within a few seconds.
+> The camera tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds.
 
-The panel jumps to the top-right corner, in yellow, at once.
+The panel moves to the top-right corner, in yellow, as soon as the change arrives.
 
 > [!NOTE]
 > The camera's own date and time are in the top-left corner by default. Overlays from different apps stack, so pick a free corner.
@@ -189,7 +189,7 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned
 
 ## The older axoverlay API
 
-The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it installs as `Overlay_2_Values_legacy_1_0_2_aarch64.eap`. Install and start it the same way as [lesson 1's legacy clock](../01-clock/README.md#the-older-axoverlay-api), with `ov_values` as the app name; lesson 1 also explains the differences.
+The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it builds `build/Overlay_2_Values_legacy_1_0_2_aarch64.eap`. Install and start it the same way as [lesson 1's legacy clock](../01-clock/README.md#the-older-axoverlay-api), with `ov_values` as the app name; lesson 1 also explains the differences.
 
 **On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.
 
@@ -202,7 +202,7 @@ The [`legacy/`](legacy/) folder has this lesson's app written with the deprecate
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

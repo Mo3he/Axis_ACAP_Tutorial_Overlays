@@ -82,6 +82,8 @@ ov_boxes[558385]: [110.9 ms] 1 object: potted plant 72% at x 0.27-0.47 y 0.14-0.
 
 Open the live view: every object above `MinConfidence` has a box, people in green and everything else in yellow. Walk through the picture and your box follows you. The log line shows the same objects once a second.
 
+`MinConfidence` (default `50`, from 1 to 99) is how sure the detector must be, in percent, before the app draws a box. Change it with `cam.sh set ov_boxes MinConfidence 70` or in the app's settings.
+
 ## How the code works
 
 Open [`app/main.c`](app/main.c). The detector is the computer vision track's, so only the new parts are marked `NEW`.
@@ -173,7 +175,7 @@ It has the same `appName`, so it replaces the bbox version on the camera. What c
 - **One overlay over the whole picture.** The app creates it once with `axoverlay_create_overlay()`, sized for the camera's largest picture. The camera scales it to every stream.
 - **Drawing is a callback.** After each frame the app stores the boxes and calls `axoverlay_redraw()`. The camera then calls the app's render function, which draws an outline for each box with Cairo.
 - **Draw in the overlay's size.** axoverlay has already scaled the Cairo context to the stream, so the render function multiplies the box fractions by the overlay's own width and height, not the stream's.
-- **GLib runs in the frame loop.** axoverlay works through GLib, so after each frame the loop runs `g_main_context_iteration()`, as in [computer vision lesson 4](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/).
+- **GLib also drives the drawing.** Both versions run `g_main_context_iteration()` after each frame, for the `MinConfidence` callback. axoverlay works through GLib too, so here the same call also lets it run the render function. The frame loop is the one from [computer vision lesson 4](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/).
 - **The manifest** asks for D-Bus access to `com.axis.Graphics2.*` and `com.axis.Overlay2.*`, as in the other legacy lessons.
 
 ## Try it yourself
@@ -185,7 +187,7 @@ It has the same `appName`, so it replaces the bbox version on the camera. What c
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
