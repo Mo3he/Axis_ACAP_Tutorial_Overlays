@@ -58,7 +58,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
+If you opened a new terminal, load `camera.env` first (`. ~/acap/Axis_ACAP_Tutorials/camera.env`). Then move to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -86,6 +86,8 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 <!-- /tabs -->
 
 ## What you should see
+
+The app logs this:
 
 ```text
 ov_values[3353198]: Settings: Title='Camera' Position=bottomLeft TextColor=#ffffff BackgroundOpacity=60
@@ -119,12 +121,9 @@ Go to **Apps**, open the menu of **Overlay 2 Values** and choose **Settings**. `
 <!-- /tabs -->
 
 > [!NOTE]
-> The camera tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds.
+> The camera tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds. If nothing moves, wait a little and look for a new `Settings:` line in the log. It shows the app has the new values. The camera's own date and time are in the top-left corner by default, and overlays from different apps stack, so pick a free corner.
 
 The panel moves to the top-right corner, in yellow, as soon as the change arrives.
-
-> [!NOTE]
-> The camera's own date and time are in the top-left corner by default. Overlays from different apps stack, so pick a free corner.
 
 ## How the code works
 
@@ -157,7 +156,7 @@ axo_adjust_overlay(overlay->id, props, &error); // for each stream's overlay
 update_all();                                   // redraw with the new colors
 ```
 
-`axo_adjust_overlay()` changes an overlay's properties without creating it again, and without redrawing it. A blank `axo_props` object means "change nothing"; the app only sets the position and anchor point. The four corners are a small table in the code:
+`axo_adjust_overlay()` changes an overlay's properties without creating it again, and without redrawing it. An `axo_props` object holds overlay properties (position, size, format and so on), as in lesson 1. A blank one means "change nothing"; the app only sets the position and anchor point. The four corners are a small table in the code:
 
 | Corner | Position (x, y) | Anchor point (x, y) |
 | --- | --- | --- |
@@ -191,7 +190,7 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned
 
 The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it builds `build/Overlay_2_Values_legacy_1_0_2_aarch64.eap`. Install and start it the same way as [lesson 1's legacy clock](../01-clock/README.md#the-older-axoverlay-api), with `ov_values` as the app name; lesson 1 also explains the differences.
 
-**On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.
+**On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there.
 
 ## Try it yourself
 

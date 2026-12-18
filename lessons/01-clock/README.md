@@ -43,7 +43,7 @@ Open a terminal and load your camera settings, so `cam.sh` works:
 
 Every `cam.sh` command prints the `curl` request it sends to the camera's VAPIX API; [Foundations lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/) lists them all.
 
-Then get this track's code next to the Foundations, in `~/acap`, and build the lesson:
+Then get this track's code next to the Foundations, in `~/acap`, and build the lesson. `./build.sh` builds the app in Docker or Podman and writes the package to `build/*.eap`. The curl tab shows the same two Docker commands without the script (use `podman` in place of `docker` if you use Podman).
 
 <!-- tabs:install -->
 ### cam.sh
@@ -64,7 +64,12 @@ cam.sh logs ov_clock
 cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays.git
 cd Axis_ACAP_Tutorial_Overlays/lessons/01-clock
-./build.sh
+docker build --platform linux/amd64 --build-arg ARCH=aarch64 \
+  --build-arg VENDOR="$VENDOR" --build-arg VENDOR_ID="$VENDOR_ID" --tag acap-tutorial-01-clock-aarch64 .
+rm -rf build
+container=$(docker create --platform linux/amd64 acap-tutorial-01-clock-aarch64)
+docker cp "$container:/opt/app" ./build
+docker rm "$container"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_1_Clock_1_1_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
@@ -76,13 +81,15 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## What you should see
 
+The app logs this:
+
 ```text
 ov_clock[3321114]: Clock ready: one overlay for each video stream
 ov_clock[3321114]: Stream 2076 (3840x2160): clock is 844x183
 ov_clock[3321114]: Stream 2091 (3840x2160): clock is 844x183
 ```
 
-Open the camera's live view: the clock is in the top-right corner, ticking. A `Stream` line appears for every stream that starts, such as when you open the live view; the numbers are the stream's own ID and size. This ARTPEC-9 test camera streams in 4K, so the clock is 844 pixels wide.
+Open the camera's live view: the clock is in the top-right corner, ticking. A `Stream` line appears for every stream that starts, such as when you open the live view; the numbers are the stream's own ID and size. On our camera the stream is 4K (3840x2160), so the clock is 844 pixels wide. Your size depends on your streams.
 
 ## How the code works
 
@@ -127,7 +134,7 @@ axo_match_stream_id(match, stream_id);
 int id = axo_create_overlay(props, match, &error);
 ```
 
-- The size is a fraction of **this stream's** size, so the clock looks the same in a small preview and in 4K. That holds for wide streams; on a tall, rotated stream (portrait or corridor format) the text is wider than the box.
+- The size is a fraction of **this stream's** size, so the clock looks the same in a small preview and in 4K.
 - The overlay system needs widths and heights the hardware likes. `axo_get_aligned_size()` rounds them up; the app draws in the size it asked for, and the extra pixels stay transparent.
 - `ARGB32` gives every pixel a full color and its own transparency.
 - **Position** is measured from the stream's center: -1 is the left or top edge, 1 the right or bottom edge. The **anchor point** says which point of the overlay goes there, from 0 to 1 across it. So (1, -1) with anchor (1, 0) puts the overlay's top-right corner in the stream's top-right corner.
@@ -146,7 +153,21 @@ memcpy(axo_buffer_get_data(buffer, NULL), cairo_image_surface_get_data(overlay->
 axo_submit_buffer(buffer, NULL, &error);
 ```
 
-Each overlay has two buffers by default, so the app can draw the next picture while the video shows the last one. Overlay buffers are device memory, which the processor writes to slowly, so the app draws in an ordinary Cairo surface first and copies the result over in one go. If no buffer becomes free in time (`AXO_ERR_WAIT`), the app skips this update; the next one catches up. If the buffer it gets has no data or is too small, the app logs a warning and submits it anyway: submitting is how a buffer goes back to the overlay system.
+- Each overlay has two buffers by default, so the app can draw the next picture while the video shows the last one.
+- Overlay buffers are device memory, which the processor writes to slowly. So the app draws in an ordinary Cairo surface first and copies the result over in one go.
+- If no buffer becomes free in time, `axo_get_buffer()` fails with the error code `AXO_ERR_WAIT`. The app skips this update, and the next one catches up:
+
+```c
+axo_err_code code = axo_err_get_code(error);
+if (code != AXO_ERR_WAIT && code != AXO_ERR_NO_STREAM) {
+    syslog(LOG_WARNING, "No buffer for overlay %d: %s", overlay->id,
+           axo_err_get_message(error));
+}
+axo_err_clear(&error);
+return;
+```
+
+- If the buffer it gets has no data or is too small, the app logs a warning and submits it anyway. Submitting is how a buffer goes back to the overlay system.
 
 In `draw_clock()`, every size is a fraction of the overlay's width and height:
 
@@ -183,7 +204,7 @@ Cairo finds fonts with **fontconfig**, which keeps a cache. An app may only writ
 
 Before Axoverlay 2, apps used **axoverlay** (`axoverlay.h`). Axis has deprecated it since AXIS OS 12.11 and recommends Axoverlay 2 for new apps, but you'll still find it in older code and examples, and it still works. The [`legacy/`](legacy/) folder has this lesson's clock written with it, ready to build and compare.
 
-**On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.
+**On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there.
 
 Build it in the `legacy` folder:
 
@@ -312,7 +333,7 @@ In lessons/01-clock, show the date as YYYY-MM-DD on a second, smaller line under
 **Check its work** before you keep it:
 
 - Look at the video, not just the log: a wrong color or position builds and runs without an error.
-- In Cairo the color is a setting that stays until you change it. The text color must be set again after drawing the background. In our first test, the assistant drew the time in the background's dark color, so it was almost invisible.
+- In Cairo the color is a setting that stays until you change it. The text color must be set again after drawing the background. A common mistake is that the assistant draws the time in the background's dark color, so it is almost invisible.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
 
@@ -322,7 +343,7 @@ The date appears, but the time has disappeared. Here is the drawing code you cha
 ```
 
 > [!NOTE]
-> **What we saw.** With the current `AGENTS.md`, Copilot first made the same color mistake, found it in its own review, and fixed it. The result showed the time in white with the date below it.
+> **What we saw.** Copilot first made the same color mistake, found it in its own review, and fixed it. The result showed the time in white with the date below it.
 
 ## If something goes wrong
 
@@ -344,6 +365,13 @@ The camera's Axoverlay 2 is older than the one these lessons need, as on AXIS OS
 <summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary>
 
 The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. `cam.sh info` shows your chip as `Soc`. The app can't run on this camera, but [lesson 4](../04-boxes/README.md) can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.
+
+</details>
+
+<details>
+<summary>The text is wider than the box</summary>
+
+The box size is a fraction of the stream's size, which suits wide streams. On a tall, rotated stream (portrait or corridor format) the text is wider than the box. Make the box taller and narrower, or use a smaller font.
 
 </details>
 

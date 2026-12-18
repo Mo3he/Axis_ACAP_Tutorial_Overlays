@@ -12,7 +12,7 @@ code: yes
 
 - How the **Bounding Box API** draws boxes on the live video, in step with it
 - How to give the detector the **whole** picture, so its boxes line up with the video
-- Why boxes belong in `bbox`, and text and graphics in Axoverlay 2
+- What `bbox` is for, and why text and graphics stay in Axoverlay 2
 
 ## The idea
 
@@ -38,6 +38,8 @@ In the computer vision track, the detector asked for square 300x300 frames, so t
 This app asks for small **wide** frames instead, 512x288, the same 16:9 shape as the video. larod then squeezes each frame into the model's 300x300 square. Objects look a little narrower to the model, but it sees everything, and its box coordinates are fractions of the whole picture: exactly what bbox wants.
 
 ## Build, install and run
+
+Stop any other AI app first, such as `ov_clock`, `ov_values`, `ov_graphics` or the computer vision track's detector: they share the AI accelerator, and the boxes lag if two apps use it.
 
 If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
@@ -70,6 +72,8 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 The build downloads the detector model, as in the computer vision track.
 
 ## What you should see
+
+The app logs this:
 
 ```text
 ov_boxes[558385]: Using larod device axis-a8-dlpu-tflite
@@ -144,7 +148,7 @@ When the app stops, it removes its boxes, so none are left frozen on the video.
 
 ## A legacy version, for AXIS OS 11
 
-On AXIS OS 11.11 the camera has bbox, but apps can't use it: the app stops with `Could not start the Bounding Box API: Resource temporarily unavailable`. The [`legacy/`](legacy/) folder has this lesson's app written for those cameras. It runs the same detector and draws the same boxes, with the older **axoverlay** API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip. We tested it on an ARTPEC-8 camera with AXIS OS 11.11, and with AXIS OS 12.11.
+On AXIS OS 11.11 the camera has bbox, but apps can't use it: the app stops with `Could not start the Bounding Box API: Resource temporarily unavailable`. The [`legacy/`](legacy/) folder has this lesson's app written for those cameras. It runs the same detector and draws the same boxes, with the older **axoverlay** API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip.
 
 Build it in the `legacy` folder, then install and start it:
 
@@ -170,17 +174,15 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-It has the same `appName`, so it replaces the bbox version on the camera. What changes in the code:
+It has the same `appName`, so it replaces the bbox version on the camera. What changes in the code (see [lesson 1's legacy section](../01-clock/README.md#the-older-axoverlay-api) for the API differences):
 
-- **One overlay over the whole picture.** The app creates it once with `axoverlay_create_overlay()`, sized for the camera's largest picture. The camera scales it to every stream.
-- **Drawing is a callback.** After each frame the app stores the boxes and calls `axoverlay_redraw()`. The camera then calls the app's render function, which draws an outline for each box with Cairo.
-- **Draw in the overlay's size.** axoverlay has already scaled the Cairo context to the stream, so the render function multiplies the box fractions by the overlay's own width and height, not the stream's.
-- **GLib also drives the drawing.** Both versions run `g_main_context_iteration()` after each frame, for the `MinConfidence` callback. axoverlay works through GLib too, so here the same call also lets it run the render function. The frame loop is the one from [computer vision lesson 4](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/).
+- **One overlay over the whole picture.** The app creates it once, sized for the camera's largest picture, and the camera scales it to every stream.
+- **Drawing is a callback.** After each frame the app stores the boxes and asks for a redraw. The camera then calls the app's render function, which draws an outline for each box with Cairo, using the overlay's own width and height.
 - **The manifest** asks for D-Bus access to `com.axis.Graphics2.*` and `com.axis.Overlay2.*`, as in the other legacy lessons.
 
 ## Try it yourself
 
-1. **Labels.** Add an Axoverlay 2 overlay per stream, as in lesson 1, that writes each object's name next to its box. bbox uses fractions of the picture; multiply by the overlay's width and height to get pixels. A full-picture overlay at 4K is about 33 MB per buffer, so keep it small: for example, a strip along the top with the names.
+1. **Labels (advanced).** This one is harder than the others: it needs lesson 1's whole overlay setup plus bbox. Add an Axoverlay 2 overlay per stream, as in lesson 1, that writes each object's name next to its box. bbox uses fractions of the picture; multiply by the overlay's width and height to get pixels. A full-picture overlay at 4K is about 33 MB per buffer, so keep it small: for example, a strip along the top with the names.
 2. **Only people.** Draw boxes only for `person`, and use `bbox_style_corners()` for a different look.
 3. **Thicker when sure.** Draw objects above 80% with `bbox_thickness_thick()`.
 4. **Your own model.** Swap in the YOLOv5 model and output parsing from [computer vision lesson 5](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/).
@@ -214,7 +216,7 @@ No boxes appear on the video, but the log shows people:
 ```
 
 > [!NOTE]
-> **What we saw.** Copilot checked `bbox.h` as asked and added error checks to every bbox call. Our test camera only saw a plant, so it rightly drew nothing.
+> **What we saw.** Copilot checked `bbox.h` as asked and added error checks to every bbox call. On our camera the only object in view was a plant, so it rightly drew nothing.
 
 ## If something goes wrong
 
@@ -235,7 +237,7 @@ The frames and the video have different shapes. If your camera's video is 4:3, a
 <details>
 <summary>The boxes lag behind moving objects</summary>
 
-Each frame takes as long as the detector, about 110 ms on ARTPEC-8 and less on ARTPEC-9. Boxes are drawn when a result is ready, so they trail fast movement a little. A smaller model, or stopping other AI apps that share the accelerator, helps.
+Each frame takes as long as the detector, about 110 ms in the log above. Boxes are drawn when a result is ready, so they trail fast movement a little. A smaller model, or stopping other AI apps that share the accelerator, helps.
 
 </details>
 
@@ -248,4 +250,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-That's the Overlays track. The [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) sends what your apps see and measure to other systems, such as MQTT and Home Assistant, and the [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/) goes deeper into the detector behind this lesson.
+That's the Overlays track. The [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) sends what your apps see to other systems, such as MQTT and Home Assistant.

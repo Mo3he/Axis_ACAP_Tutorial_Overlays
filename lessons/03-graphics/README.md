@@ -84,12 +84,14 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## What you should see
 
+The app logs this:
+
 ```text
 ov_graphics[3356141]: Graphics ready: CPU load 1.84, temperature 52.0 °C
 ov_graphics[3356141]: Stream 2076 (3840x2160): panel is 1305x432
 ```
 
-Watch the panel in the live view for a minute. The graph moves left, one point per second. It shows the kernel's one-minute load average from `/proc/loadavg`, which changes in steps about every 5 seconds and rises over about a minute, so expect slow ramps, not spikes. To make it rise, start an app that keeps the main processor busy, such as the classifier from [computer vision lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/02-classify/) set to run on the CPU (its "Run it on the CPU" exercise). On the DLPU, the classifier hardly changes the CPU load.
+Watch the panel in the live view for a minute. The graph moves left, one point per second. It shows the kernel's one-minute load average from `/proc/loadavg`, which changes in steps about every 5 seconds and rises over about a minute, so expect slow ramps, not spikes. This is optional: to make it rise, start an app that keeps the main processor busy, such as the classifier from [computer vision lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/02-classify/) set to run on the CPU (its "Run it on the CPU" exercise). On the AI accelerator (DLPU), the classifier hardly changes the CPU load.
 
 ## How the code works
 
@@ -118,11 +120,14 @@ cairo_close_path(cr);
 cairo_fill(cr);              // fill the area under it, see-through
 ```
 
+`HISTORY` is 60, the number of values kept. `top` is the value at the top of the graph: at least 1, and larger if any load in the history is larger. So the graph scales itself and the line never leaves the box.
+
 Screen coordinates grow **downwards**, so a high value means a small `y`: `y + h - value * h`. `cairo_stroke_preserve()` draws the line but keeps the path, so the same path can be closed along the bottom and filled.
 
 ### 3. The gauge: two arcs
 
 ```c
+cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);                  // round ends on the arcs
 cairo_arc(cr, cx, cy, radius, start, start + sweep);           // the gray track
 cairo_stroke(cr);
 cairo_set_source_rgb(cr, MIN(1, share * 2), MIN(1, 2 - share * 2), 0.2);
@@ -147,7 +152,7 @@ A white tube and a white circle, then a smaller red tube and circle inside them.
 
 The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it builds `build/Overlay_3_Graphics_legacy_1_0_2_aarch64.eap`. Install and start it the same way as [lesson 1's legacy clock](../01-clock/README.md#the-older-axoverlay-api), with `ov_graphics` as the app name; lesson 1 also explains the differences.
 
-**On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.
+**On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there.
 
 ## Try it yourself
 
@@ -185,7 +190,7 @@ The memory line stays at 0. Here is what the app logs:
 ```
 
 > [!NOTE]
-> **What we saw.** Copilot's version drew a blue memory line over the green CPU graph on an ARTPEC-8, with the title `CPU load / memory use (%)`, which suggests both are percentages.
+> **What we saw.** Copilot's version drew a blue memory line over the green CPU graph on our camera, with the title `CPU load / memory use (%)`, which suggests both are percentages.
 
 ## If something goes wrong
 
