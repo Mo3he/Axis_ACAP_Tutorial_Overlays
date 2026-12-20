@@ -1,6 +1,6 @@
 ---
 title: Live values, your style
-summary: Show live readings from the camera in a styled panel, and let people choose its corner, colors and title in the camera's settings.
+summary: Show live readings from the Axis device in a styled panel, and let people choose its corner, colors and title in the Axis device's settings.
 time: 30 to 60 minutes
 needs: Lesson 1
 code: yes
@@ -11,7 +11,7 @@ code: yes
 ## What you'll learn
 
 - How to lay out several lines of text as a small table
-- How to read values from Linux on the camera: temperature, load, memory, uptime
+- How to read values from Linux on the Axis device: temperature, load, memory, uptime
 - How to make an overlay's look a **setting**, applied the moment it changes
 - How to move an overlay after it's created, with `axo_adjust_overlay()`
 
@@ -33,7 +33,7 @@ The readings come straight from Linux, the same files any Linux program reads:
 | Temperature | `/sys/class/thermal/thermal_zone0/temp`, in thousandths of a degree |
 | CPU load | `/proc/loadavg`: how many programs on average want the processor |
 | Memory | `/proc/meminfo`: `MemTotal` and `MemAvailable` |
-| Uptime | `/proc/uptime`: seconds since the camera started |
+| Uptime | `/proc/uptime`: seconds since the Axis device started |
 
 ![Inside the camera: 1, every two seconds the app, ov_values, reads the temperature, load, memory and uptime from Linux files in /proc and /sys. 2, it draws the panel and submits it to each stream's overlay. 3, when someone changes the Title, Position, TextColor or BackgroundOpacity setting, the camera tells the app. 4, it moves the overlays with axo_adjust_overlay and redraws them. The overlay service blends the panel into every stream.](images/how-it-works.webp)
 
@@ -121,7 +121,7 @@ Go to **Apps**, open the menu of **Overlay 2 Values** and choose **Settings**. `
 <!-- /tabs -->
 
 > [!NOTE]
-> The camera tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds. If nothing moves, wait a little and look for a new `Settings:` line in the log. It shows the app has the new values. The camera's own date and time are in the top-left corner by default, and overlays from different apps stack, so pick a free corner.
+> The Axis device tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds. If nothing moves, wait a little and look for a new `Settings:` line in the log. It shows the app has the new values. The camera's own date and time are in the top-left corner by default, and overlays from different apps stack, so pick a free corner.
 
 The panel moves to the top-right corner, in yellow, as soon as the change arrives.
 
@@ -139,7 +139,7 @@ Open [`app/main.c`](app/main.c). The overlay itself is set up exactly as in less
 }
 ```
 
-An `enum` lists the allowed values, separated by commas. Each is `value|Nice name`: the app sees the value, and the settings page shows the nice name. The camera rejects any other value.
+An `enum` lists the allowed values, separated by commas. Each is `value|Nice name`: the app sees the value, and the settings page shows the nice name. The Axis device rejects any other value.
 
 ### 2. Apply settings the moment they change
 
@@ -218,7 +218,7 @@ In lessons/02-values, draw the temperature in red when it is above 60 °C. Then 
 **Check its work** before you keep it:
 
 - The red is tied to the temperature value, not to "the first row". If you reorder the rows, it should still be the temperature that turns red.
-- A camera rarely reaches 60 °C. To see the red, lower the limit to just below the current temperature for a test, then put it back.
+- An Axis device rarely reaches 60 °C. To see the red, lower the limit to just below the current temperature for a test, then put it back.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
 
@@ -235,7 +235,7 @@ The temperature never turns red, even with the limit at 20 °C. The log says:
 <details>
 <summary><code>undefined symbol: axo_get_aligned_size</code></summary>
 
-The camera's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the camera to AXIS OS 12.10 or newer.
+The Axis device's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.
 
 </details>
 
@@ -249,7 +249,7 @@ The value isn't in the `enum` list. Values are case-sensitive: `topRight`, not `
 <details>
 <summary>A changed <code>enum</code> list doesn't show up</summary>
 
-The camera keeps a setting's definition when you upgrade an app. Remove the app, then install it again.
+The Axis device keeps a setting's definition when you upgrade an app. Remove the app, then install it again.
 
 </details>
 

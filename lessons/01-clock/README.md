@@ -20,7 +20,7 @@ code: yes
 
 An **overlay** is a small, mostly transparent picture that the camera blends into the video. It appears in the live view, in recordings and in every stream, at every resolution. The camera already uses overlays for its own date and time text.
 
-Your app never touches the video itself. It works with two camera services:
+Your app never touches the video itself. It works with two services on the Axis device:
 
 - **VDO**, the video system, tells the app whenever a video stream starts or stops: someone opens the live view, a recording starts, another app asks for video.
 - The **overlay service** gives the app an overlay for each of those streams. Whenever the app wants to change the picture, it asks for a free buffer, draws into it and hands it back.
@@ -103,7 +103,7 @@ Open [`app/main.c`](app/main.c).
 }
 ```
 
-This asks the camera for access to the overlay service. With `required: true`, installing fails on a device that has no overlays, such as a speaker.
+This asks the Axis device for access to the overlay service. With `required: true`, installing fails on a device that has no overlays, such as a speaker.
 
 ### 2. Connect, and listen for streams
 
@@ -312,7 +312,7 @@ cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/01-clock/exercise
 
 <!-- /exercise-steps -->
 
-The exercise builds with the TODOs open. Until TODO 1, the camera doesn't let the app use the overlay service: it logs `Could not start Axoverlay 2: ... Unauthorized Access` and stops, again and again, until the camera gives up and shows it as stopped. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
+The exercise builds with the TODOs open. Until TODO 1, the Axis device doesn't let the app use the overlay service: it logs `Could not start Axoverlay 2: ... Unauthorized Access` and stops, again and again, until the Axis device gives up and shows it as stopped. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
 
 ## Build it with AI
 
@@ -350,14 +350,14 @@ The date appears, but the time has disappeared. Here is the drawing code you cha
 <details>
 <summary><code>Could not start Axoverlay 2</code></summary>
 
-Check that the manifest has the `overlay` resource above, and that the camera has AXIS OS 12.10 up to 13. On AXIS OS 11, use the [legacy version](#the-older-axoverlay-api).
+Check that the manifest has the `overlay` resource above, and that the Axis device has AXIS OS 12.10 up to 13. On AXIS OS 11, use the [legacy version](#the-older-axoverlay-api).
 
 </details>
 
 <details>
 <summary><code>undefined symbol: axo_get_aligned_size</code></summary>
 
-The camera's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the camera to AXIS OS 12.10 or newer.
+The Axis device's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.
 
 </details>
 

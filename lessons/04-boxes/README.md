@@ -148,7 +148,7 @@ When the app stops, it removes its boxes, so none are left frozen on the video.
 
 ## A legacy version, for AXIS OS 11
 
-On AXIS OS 11.11 the camera has bbox, but apps can't use it: the app stops with `Could not start the Bounding Box API: Resource temporarily unavailable`. The [`legacy/`](legacy/) folder has this lesson's app written for those cameras. It runs the same detector and draws the same boxes, with the older **axoverlay** API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip.
+On AXIS OS 11.11 the Axis device has bbox, but apps can't use it: the app stops with `Could not start the Bounding Box API: Resource temporarily unavailable`. The [`legacy/`](legacy/) folder has this lesson's app written for those devices. It runs the same detector and draws the same boxes, with the older **axoverlay** API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip.
 
 Build it in the `legacy` folder, then install and start it:
 
@@ -223,7 +223,7 @@ No boxes appear on the video, but the log shows people:
 <details>
 <summary><code>Could not start the Bounding Box API</code></summary>
 
-Check that the manifest puts the app in the `video` group. If the message ends with `Resource temporarily unavailable` and the camera has AXIS OS 11, use the [legacy version](#a-legacy-version-for-axis-os-11).
+Check that the manifest puts the app in the `video` group. If the message ends with `Resource temporarily unavailable` and the Axis device has AXIS OS 11, use the [legacy version](#a-legacy-version-for-axis-os-11).
 
 </details>
 

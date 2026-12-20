@@ -197,7 +197,7 @@ The memory line stays at 0. Here is what the app logs:
 <details>
 <summary><code>undefined symbol: axo_get_aligned_size</code></summary>
 
-The camera's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the camera to AXIS OS 12.10 or newer.
+The Axis device's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.
 
 </details>
 
