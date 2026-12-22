@@ -121,7 +121,7 @@ Go to **Apps**, open the menu of **Overlay 2 Values** and choose **Settings**. `
 <!-- /tabs -->
 
 > [!NOTE]
-> The Axis device tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds. If nothing moves, wait a little and look for a new `Settings:` line in the log. It shows the app has the new values. The camera's own date and time are in the top-left corner by default, and overlays from different apps stack, so pick a free corner.
+> The Axis device tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds. If nothing moves, wait a little and look for a new `Settings:` line in the log. It shows the app has the new values. If none comes, restart the app: now and then the device doesn't pass on a change made right after a start, but the app reads all its settings when it starts. The camera's own date and time are in the top-left corner by default, and overlays from different apps stack, so pick a free corner.
 
 The panel moves to the top-right corner, in yellow, as soon as the change arrives.
 
