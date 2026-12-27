@@ -152,7 +152,7 @@ A white tube and a white circle, then a smaller red tube and circle inside them.
 
 The [`legacy/`](legacy/) folder has this lesson's app written with the deprecated **axoverlay** API, for comparison with code you may meet elsewhere. Build it with `./build.sh` in that folder; it builds `build/Overlay_3_Graphics_legacy_1_0_2_aarch64.eap`. Install and start it the same way as [lesson 1's legacy clock](../01-clock/README.md#the-older-axoverlay-api), with `ov_graphics` as the app name; lesson 1 also explains the differences.
 
-**On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there.
+**Before AXIS OS 12.10, use this version:** older versions, such as AXIS OS 11.11 and 12.3, have an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there.
 
 ## Try it yourself
 
@@ -197,7 +197,7 @@ The memory line stays at 0. Here is what the app logs:
 <details>
 <summary><code>undefined symbol: axo_get_aligned_size</code></summary>
 
-The Axis device's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.
+The Axis device's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11 and 12.3. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.
 
 </details>
 

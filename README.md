@@ -30,10 +30,10 @@ This is the Overlays track of the [ACAP tutorials](https://github.com/Mo3he/Axis
 
 | | |
 | --- | --- |
-| AXIS OS | 11.11 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. On AXIS OS 11, use the legacy version of each lesson. |
+| AXIS OS | 11.11 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. Before AXIS OS 12.10, use the legacy version of lessons 1 to 3; on AXIS OS 11, use it for lesson 4 too. |
 | Cameras | ARTPEC-7, -8 or -9. Cameras with an Ambarella CV25 or CV75 chip only work with lesson 4. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). Every release includes `armv7hf` packages, but only `aarch64` has been tested on a camera. |
-| Tested on | AXIS OS 11.11, 12.11 and 13. |
+| Tested on | AXIS OS 11.11, 12.3, 12.11 and 13. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
 
 ## Installation

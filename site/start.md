@@ -26,7 +26,7 @@ Every lesson in this track is also published as a **signed, ready-to-install pac
 > [!IMPORTANT]
 > You need an Axis device with video and an ARTPEC-7, -8 or -9 chip. Cameras with an Ambarella CV25 or CV75 chip only work with lesson 4. Run `cam.sh info` and look at `Soc` to see your chip.
 
-On AXIS OS 11, install the **legacy** version of each lesson: its page shows how.
+Before AXIS OS 12.10, install the **legacy** version of lessons 1 to 3; on AXIS OS 11, install it for lesson 4 too. Each lesson's page shows how.
 
 ## Two ways to draw
 
@@ -35,4 +35,4 @@ On AXIS OS 11, install the **legacy** version of each lesson: its page shows how
 | **Axoverlay 2** | 1 to 3 | Anything you can draw with Cairo: text, shapes, graphs, panels |
 | **bbox** | 4 | Boxes and lines that follow objects, without any drawing code |
 
-Axoverlay 2 replaces the older **axoverlay** API, which Axis marks as deprecated from AXIS OS 12.11. You will still meet the older API in examples, and AXIS OS 11 needs it, so every lesson also includes a version written with it, in a `legacy` folder.
+Axoverlay 2 replaces the older **axoverlay** API, which Axis marks as deprecated from AXIS OS 12.11. You will still meet the older API in examples, and AXIS OS before 12.10 needs it, so every lesson also includes a version written with it, in a `legacy` folder.

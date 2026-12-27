@@ -174,7 +174,7 @@ cairo_fill(cr);</code></pre></div>
 <p>A white tube and a white circle, then a smaller red tube and circle inside them. Drawn like this, the icon stays sharp at any size and needs no image file in the package.</p>
 <h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
 <p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it builds <code>build/Overlay_3_Graphics_legacy_1_0_2_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_graphics</code> as the app name; lesson 1 also explains the differences.</p>
-<p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there.</p>
+<p><strong>Before AXIS OS 12.10, use this version:</strong> older versions, such as AXIS OS 11.11 and 12.3, have an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A memory graph.</strong> Add a second line, in another color, for memory use from <code>/proc/meminfo</code>.</li>
@@ -200,7 +200,7 @@ cairo_fill(cr);</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The Axis device&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.</p>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The Axis device&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11 and 12.3. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.</p>
 </details><details>
 <summary>The graph is upside down</summary><p><code>y</code> grows downwards in Cairo. A value of 0 belongs at the bottom, <code>y&nbsp;+&nbsp;h</code>, not at the top.</p>
 </details><details>

@@ -204,7 +204,7 @@ Cairo finds fonts with **fontconfig**, which keeps a cache. An app may only writ
 
 Before Axoverlay 2, apps used **axoverlay** (`axoverlay.h`). Axis has deprecated it since AXIS OS 12.11 and recommends Axoverlay 2 for new apps, but you'll still find it in older code and examples, and it still works. The [`legacy/`](legacy/) folder has this lesson's clock written with it, ready to build and compare.
 
-**On AXIS OS 11, use this version:** AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there.
+**Before AXIS OS 12.10, use this version:** older versions, such as AXIS OS 11.11 and 12.3, have an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with `undefined symbol: axo_get_aligned_size`. The legacy version works there.
 
 Build it in the `legacy` folder:
 
@@ -350,14 +350,14 @@ The date appears, but the time has disappeared. Here is the drawing code you cha
 <details>
 <summary><code>Could not start Axoverlay 2</code></summary>
 
-Check that the manifest has the `overlay` resource above, and that the Axis device has AXIS OS 12.10 up to 13. On AXIS OS 11, use the [legacy version](#the-older-axoverlay-api).
+Check that the manifest has the `overlay` resource above, and that the Axis device has AXIS OS 12.10 up to 13. On an older AXIS OS, use the [legacy version](#the-older-axoverlay-api).
 
 </details>
 
 <details>
 <summary><code>undefined symbol: axo_get_aligned_size</code></summary>
 
-The Axis device's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.
+The Axis device's Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11 and 12.3. Install the [legacy version](#the-older-axoverlay-api) of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.
 
 </details>
 
