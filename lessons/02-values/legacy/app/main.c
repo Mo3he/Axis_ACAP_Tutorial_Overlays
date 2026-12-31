@@ -27,6 +27,7 @@
 
 typedef struct {
     AXParameter* params;
+    GHashTable* settings;  // the settings: name -> newest value
     gint overlay_id;
     gint apply_pending;
     // Settings
@@ -179,12 +180,20 @@ static gboolean tick(gpointer user_data) {
 
 // --- Settings ------------------------------------------------------------
 
-static gchar* get_param(const char* name, const char* fallback) {
+// Asks the camera for a setting and keeps its value. Only at the start: later the
+// camera may just be sending a change, and then the app and the camera wait for
+// each other.
+static void read_setting(const char* name) {
     gchar* value = NULL;
-    if (!ax_parameter_get(app.params, name, &value, NULL)) {
-        return g_strdup(fallback);
+    if (ax_parameter_get(app.params, name, &value, NULL)) {
+        g_hash_table_replace(app.settings, g_strdup(name), value);
     }
-    return value;
+}
+
+// A copy of the newest value of a setting, as the camera sent it.
+static gchar* get_setting(const char* name, const char* fallback) {
+    const gchar* value = g_hash_table_lookup(app.settings, name);
+    return g_strdup(value ? value : fallback);
 }
 
 // "#ffcc00" -> red, green and blue from 0.0 to 1.0. Anything else: white.
@@ -215,11 +224,11 @@ static enum axoverlay_position_type parse_position(const char* text) {
 static gboolean apply_settings(gpointer user_data) {
     (void)user_data;
     g_atomic_int_set(&app.apply_pending, 0);
-    g_autofree gchar* position = get_param("Position", "bottomLeft");
-    g_autofree gchar* color    = get_param("TextColor", "#ffffff");
-    g_autofree gchar* opacity  = get_param("BackgroundOpacity", "60");
+    g_autofree gchar* position = get_setting("Position", "bottomLeft");
+    g_autofree gchar* color    = get_setting("TextColor", "#ffffff");
+    g_autofree gchar* opacity  = get_setting("BackgroundOpacity", "60");
     g_free(app.title);
-    app.title    = get_param("Title", "Camera");
+    app.title    = get_setting("Title", "Camera");
     app.opacity  = CLAMP(atoi(opacity), 0, 100) / 100.0;
     app.position = parse_position(position);
     parse_color(color, app.color);
@@ -239,13 +248,15 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs inside axparameter, which must not be called from here: only schedule
-// the work, for a moment later, once the camera has reported every changed
+// Runs inside axparameter, which must not be called from here: only keep
+// the value and schedule the work, for a moment later, once the camera has reported every changed
 // setting (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
-    (void)name;
-    (void)value;
     (void)user_data;
+    // Keep the new value. The name comes as root.<app>.<setting>.
+    const char* dot = strrchr(name, '.');
+    g_hash_table_replace(app.settings, g_strdup(dot ? dot + 1 : name),
+                         g_strdup(value ? value : ""));
     if (g_atomic_int_compare_and_exchange(&app.apply_pending, 0, 1)) {
         g_timeout_add(300, apply_settings, NULL);
     }
@@ -270,12 +281,14 @@ int main(void) {
         syslog(LOG_ERR, "Could not open parameters: %s", error->message);
         return EXIT_FAILURE;
     }
+    app.settings = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
     const char* names[] = {"Title", "Position", "TextColor", "BackgroundOpacity"};
     for (size_t i = 0; i < G_N_ELEMENTS(names); i++) {
         if (!ax_parameter_register_callback(app.params, names[i], on_param_changed, NULL, &error)) {
             syslog(LOG_ERR, "Could not watch %s: %s", names[i], error->message);
             return EXIT_FAILURE;
         }
+        read_setting(names[i]);
     }
     apply_settings(NULL);
     read_values();
@@ -319,6 +332,7 @@ int main(void) {
     axoverlay_destroy_overlay(app.overlay_id, NULL);
     axoverlay_cleanup();
     ax_parameter_free(app.params);
+    g_hash_table_unref(app.settings);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");
     return EXIT_SUCCESS;

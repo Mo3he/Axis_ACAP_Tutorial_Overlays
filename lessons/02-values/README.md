@@ -66,7 +66,7 @@ If you opened a new terminal, load `camera.env` first (`. ~/acap/Axis_ACAP_Tutor
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
-cam.sh install build/Overlay_2_Values_1_1_2_aarch64.eap
+cam.sh install build/Overlay_2_Values_1_1_3_aarch64.eap
 cam.sh start ov_values
 cam.sh logs ov_values
 ```
@@ -76,7 +76,7 @@ cam.sh logs ov_values
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_2_Values_1_1_2_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Overlay_2_Values_1_1_3_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ov_values"
@@ -143,7 +143,7 @@ An `enum` lists the allowed values, separated by commas. Each is `value|Nice nam
 
 ### 2. Apply settings the moment they change
 
-This is the pattern from [Foundations lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/): the callback only schedules the work, and `apply_settings()` runs on the main loop.
+This is the pattern from [Foundations lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/): the callback only keeps the new value and schedules the work, and `apply_settings()` runs on the main loop.
 
 ```c
 Corner moved = parse_corner(position);

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Lesson 2 (Values 1.1.3) and its legacy version (1.0.3): changing settings shortly after each other could make the app, and the request that changed them, stand still for 20 seconds or more. The app asked the camera for its settings while the camera was sending it the next change. It now keeps the values the camera sends.
 - Lessons 1 to 3 say to use the legacy version before AXIS OS 12.10, not only on AXIS OS 11: AXIS OS 12.3 lacks `axo_get_aligned_size` too. The legacy versions were tested on AXIS OS 12.3.
 - Lesson 2 says what to do when a setting changed right after a start doesn't reach the app: restart it.
 - Lesson 1 has a fill-in-the-TODO exercise (*Build it yourself*): the lesson's app with six pieces taken out, each with a hint, and `check.sh`, which shows where your files differ from the lesson's. Made by `tools/exercises.mjs`, as in the Foundations track.

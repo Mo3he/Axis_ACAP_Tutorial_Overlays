@@ -13,7 +13,7 @@
       "vendor": "Your name",
       "vendorId": "0000000000",
       "vendorUrl": "https://example.com",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "runMode": "respawn",
       "compatibleOsVersions": [
         {

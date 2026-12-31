@@ -166,12 +166,12 @@
 </div></div><p>If you opened a new terminal, load <code>camera.env</code> first (<code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code>). Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
-cam.sh install build/Overlay_2_Values_1_1_2_aarch64.eap
+cam.sh install build/Overlay_2_Values_1_1_3_aarch64.eap
 cam.sh start ov_values
 cam.sh logs ov_values</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_2_Values_1_1_2_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_2_Values_1_1_3_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_values&quot;
@@ -204,7 +204,7 @@ cam.sh set ov_values Title &#39;Test room&#39;</code></pre></div>
 }</code></pre></div>
 <p>An <code>enum</code> lists the allowed values, separated by commas. Each is <code>value|Nice&nbsp;name</code>: the app sees the value, and the settings page shows the nice name. The Axis device rejects any other value.</p>
 <h3 id="2-apply-settings-the-moment-they-change"><a class="anchor" href="#2-apply-settings-the-moment-they-change" aria-hidden="true">#</a>2. Apply settings the moment they change</h3>
-<p>This is the pattern from <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>: the callback only schedules the work, and <code>apply_settings()</code> runs on the main loop.</p>
+<p>This is the pattern from <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>: the callback only keeps the new value and schedules the work, and <code>apply_settings()</code> runs on the main loop.</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Corner moved = parse_corner(position);
 parse_color(color, app.color);
 ...
