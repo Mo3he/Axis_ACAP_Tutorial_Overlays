@@ -121,7 +121,8 @@ cam.sh stop ov_values</code></pre></div>
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ov_clock&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ov_values&quot;</code></pre></div>
-</div></div><p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+</div></div>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/03-graphics
 ./build.sh
 cam.sh install build/Overlay_3_Graphics_1_1_1_aarch64.eap
@@ -135,7 +136,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_graphics&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_graphics</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_graphics[3356141]: Graphics ready: CPU load 1.84, temperature 52.0 °C
 ov_graphics[3356141]: Stream 2076 (3840x2160): panel is 1305x432</code></pre></div>
@@ -200,12 +202,18 @@ cairo_fill(cr);</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The Axis device&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11 and 12.3. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.</p>
-</details><details>
-<summary>The graph is upside down</summary><p><code>y</code> grows downwards in Cairo. A value of 0 belongs at the bottom, <code>y&nbsp;+&nbsp;h</code>, not at the top.</p>
-</details><details>
-<summary>A shape picks up lines from the one before</summary><p>Paths continue until they are stroked or filled. Start a separate shape with <code>cairo_new_sub_path()</code> or <code>cairo_new_path()</code>, or stroke the first one before you begin the next.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary>
+<p>The Axis device&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11 and 12.3. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.</p>
+</details>
+<details>
+<summary>The graph is upside down</summary>
+<p><code>y</code> grows downwards in Cairo. A value of 0 belongs at the bottom, <code>y&nbsp;+&nbsp;h</code>, not at the top.</p>
+</details>
+<details>
+<summary>A shape picks up lines from the one before</summary>
+<p>Paths continue until they are stroked or filled. Start a separate shape with <code>cairo_new_sub_path()</code> or <code>cairo_new_path()</code>, or stroke the first one before you begin the next.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2" target="_blank" rel="noopener"><code>axoverlay2</code></a>: drawing on the video with Axoverlay 2.</li>

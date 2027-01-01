@@ -139,7 +139,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_clock&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_clock</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_clock[3321114]: Clock ready: one overlay for each video stream
 ov_clock[3321114]: Stream 2076 (3840x2160): clock is 844x183
@@ -231,7 +232,8 @@ cam.sh start ov_clock</code></pre></div>
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_clock&quot;</code></pre></div>
-</div></div><p>It has the same <code>appName</code>, so it replaces the Axoverlay 2 version on the camera. The main differences:</p>
+</div></div>
+<p>It has the same <code>appName</code>, so it replaces the Axoverlay 2 version on the camera. The main differences:</p>
 <table>
 <thead>
 <tr>
@@ -282,32 +284,40 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/01-clock/exercise
 ./build.sh</code></pre></div>
-<!-- exercise-steps --><ol>
+<!-- exercise-steps -->
+<ol>
 <li><p><code>app/manifest.json</code>: Ask for the overlay service: resources.overlay, enabled and required, so the app cannot be installed on a device without overlays.</p>
-<details><summary>Hint</summary><p>resources sits at the top level, before acapPackageConf. enabled and required are true or false, without quotes.</p>
+<details><summary>Hint</summary>
+<p>resources sits at the top level, before acapPackageConf. enabled and required are true or false, without quotes.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Ask axo_get_aligned_size() for the size the overlay system needs for an ARGB32 overlay of width x height, into full_w and full_h. If it fails, log the error, clear it and return.</p>
-<details><summary>Hint</summary><p>The hardware pads the size, so full_w and full_h can be bigger than width and height. axo_err_get_message() gives the error&#39;s text and axo_err_clear() frees it.</p>
+<details><summary>Hint</summary>
+<p>The hardware pads the size, so full_w and full_h can be bigger than width and height. axo_err_get_message() gives the error&#39;s text and axo_err_clear() frees it.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Put the overlay in the stream&#39;s top-right corner with axo_props_set_position() and axo_props_set_anchor_point().</p>
-<details><summary>Hint</summary><p>The position runs from -1 to 1 across the stream: (1, -1) is its top-right. The anchor point is the overlay&#39;s own point placed there, from 0 to 1: (1, 0) is its top-right corner.</p>
+<details><summary>Hint</summary>
+<p>The position runs from -1 to 1 across the stream: (1, -1) is its top-right. The anchor point is the overlay&#39;s own point placed there, from 0 to 1: (1, 0) is its top-right corner.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Center the time in the box: cairo_move_to() to where the text must start, from its size in extents.</p>
-<details><summary>Hint</summary><p>Half the space left over on each side: (width - extents.width) / 2. Cairo measures from the text&#39;s start point, so subtract the bearings, extents.x_bearing and extents.y_bearing.</p>
+<details><summary>Hint</summary>
+<p>Half the space left over on each side: (width - extents.width) / 2. Cairo measures from the text&#39;s start point, so subtract the bearings, extents.x_bearing and extents.y_bearing.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Copy the drawing into the overlay&#39;s buffer: byte_size bytes from the Cairo surface&#39;s memory to data.</p>
-<details><summary>Hint</summary><p>cairo_image_surface_get_data() gives the surface&#39;s memory. The check above makes sure the buffer is big enough.</p>
+<details><summary>Hint</summary>
+<p>cairo_image_surface_get_data() gives the surface&#39;s memory. The check above makes sure the buffer is big enough.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Hand the buffer over with axo_submit_buffer(), so the camera shows it. If that fails, log a warning with the overlay&#39;s id and the error, and clear the error.</p>
-<details><summary>Hint</summary><p>Submit even when nothing was drawn: that is how the buffer goes back. Without it, the overlay runs out of buffers.</p>
+<details><summary>Hint</summary>
+<p>Submit even when nothing was drawn: that is how the buffer goes back. Without it, the overlay runs out of buffers.</p>
 </details></li>
 </ol>
-<!-- /exercise-steps --><p>The exercise builds with the TODOs open. Until TODO 1, the Axis device doesn&#39;t let the app use the overlay service: it logs <code>Could not start Axoverlay 2: ... Unauthorized Access</code> and stops, again and again, until the Axis device gives up and shows it as stopped. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps -->
+<p>The exercise builds with the TODOs open. Until TODO 1, the Axis device doesn&#39;t let the app use the overlay service: it logs <code>Could not start Axoverlay 2: ... Unauthorized Access</code> and stops, again and again, until the Axis device gives up and shows it as stopped. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
@@ -326,20 +336,34 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not start Axoverlay 2</code></summary><p>Check that the manifest has the <code>overlay</code> resource above, and that the Axis device has AXIS OS 12.10 up to 13. On an older AXIS OS, use the <a href="#the-older-axoverlay-api">legacy version</a>.</p>
-</details><details>
-<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The Axis device&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11 and 12.3. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.</p>
-</details><details>
-<summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary><p>The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. <code>cam.sh&nbsp;info</code> shows your chip as <code>Soc</code>. The app can&#39;t run on this camera, but <a href="../04-boxes/">lesson 4</a> can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.</p>
-</details><details>
-<summary>The text is wider than the box</summary><p>The box size is a fraction of the stream&#39;s size, which suits wide streams. On a tall, rotated stream (portrait or corridor format) the text is wider than the box. Make the box taller and narrower, or use a smaller font.</p>
-</details><details>
-<summary>No <code>Stream</code> lines in the log</summary><p>The app only draws on streams that are running. Open the live view, and a <code>Stream</code> line appears within a second.</p>
-</details><details>
-<summary>The clock isn't in a snapshot</summary><p>A snapshot taken when no stream is running starts a new stream just for the picture, and the snapshot is taken before your app has drawn on it. Look at the live view, or a recording, instead.</p>
-</details><details>
-<summary>The text is drawn as boxes, or the app is slow to start</summary><p>fontconfig couldn&#39;t write its cache. Check the <code>XDG_CACHE_HOME</code> line, and that it names your app&#39;s own folder.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>Could not start Axoverlay 2</code></summary>
+<p>Check that the manifest has the <code>overlay</code> resource above, and that the Axis device has AXIS OS 12.10 up to 13. On an older AXIS OS, use the <a href="#the-older-axoverlay-api">legacy version</a>.</p>
+</details>
+<details>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary>
+<p>The Axis device&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11 and 12.3. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.</p>
+</details>
+<details>
+<summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary>
+<p>The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. <code>cam.sh&nbsp;info</code> shows your chip as <code>Soc</code>. The app can&#39;t run on this camera, but <a href="../04-boxes/">lesson 4</a> can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.</p>
+</details>
+<details>
+<summary>The text is wider than the box</summary>
+<p>The box size is a fraction of the stream&#39;s size, which suits wide streams. On a tall, rotated stream (portrait or corridor format) the text is wider than the box. Make the box taller and narrower, or use a smaller font.</p>
+</details>
+<details>
+<summary>No <code>Stream</code> lines in the log</summary>
+<p>The app only draws on streams that are running. Open the live view, and a <code>Stream</code> line appears within a second.</p>
+</details>
+<details>
+<summary>The clock isn't in a snapshot</summary>
+<p>A snapshot taken when no stream is running starts a new stream just for the picture, and the snapshot is taken before your app has drawn on it. Look at the live view, or a recording, instead.</p>
+</details>
+<details>
+<summary>The text is drawn as boxes, or the app is slow to start</summary>
+<p>fontconfig couldn&#39;t write its cache. Check the <code>XDG_CACHE_HOME</code> line, and that it names your app&#39;s own folder.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2" target="_blank" rel="noopener"><code>axoverlay2</code></a>: drawing on the video with Axoverlay 2.</li>

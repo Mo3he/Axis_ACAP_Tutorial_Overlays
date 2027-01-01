@@ -163,7 +163,8 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ov_clock</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ov_clock&quot;</code></pre></div>
-</div></div><p>If you opened a new terminal, load <code>camera.env</code> first (<code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code>). Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+</div></div>
+<p>If you opened a new terminal, load <code>camera.env</code> first (<code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code>). Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
 cam.sh install build/Overlay_2_Values_1_1_3_aarch64.eap
@@ -177,7 +178,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_values&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_values</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_values[3353198]: Settings: Title=&#39;Camera&#39; Position=bottomLeft TextColor=#ffffff BackgroundOpacity=60
 ov_values[3353198]: Values: Temperature 52.0 °C, CPU load 2.04, Memory 84 %, Uptime 4d 07:37
@@ -191,7 +193,8 @@ cam.sh set ov_values Title &#39;Test room&#39;</code></pre></div>
   --data-urlencode &#39;root.ov_values.TextColor=#ffcc00&#39; \
   --data-urlencode &#39;root.ov_values.Title=Test room&#39;</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><p>Go to <strong>Apps</strong>, open the menu of <strong>Overlay 2 Values</strong> and choose <strong>Settings</strong>. <code>Position</code> is a list, because the manifest says it&#39;s an <code>enum</code>.</p>
-</div></div><div class="callout note"><strong>Note</strong><p>The Axis device tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds. If nothing moves, wait a little and look for a new <code>Settings:</code> line in the log. It shows the app has the new values. If none comes, restart the app: now and then the device doesn&#39;t pass on a change made right after a start, but the app reads all its settings when it starts. The camera&#39;s own date and time are in the top-left corner by default, and overlays from different apps stack, so pick a free corner.</p>
+</div></div>
+<div class="callout note"><strong>Note</strong><p>The Axis device tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds. If nothing moves, wait a little and look for a new <code>Settings:</code> line in the log. It shows the app has the new values. If none comes, restart the app: now and then the device doesn&#39;t pass on a change made right after a start, but the app reads all its settings when it starts. The camera&#39;s own date and time are in the top-left corner by default, and overlays from different apps stack, so pick a free corner.</p>
 </div>
 <p>The panel moves to the top-right corner, in yellow, as soon as the change arrives.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
@@ -282,14 +285,22 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></p
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The Axis device&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11 and 12.3. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.</p>
-</details><details>
-<summary><code>Error setting 'root.ov_values.Position'</code></summary><p>The value isn&#39;t in the <code>enum</code> list. Values are case-sensitive: <code>topRight</code>, not <code>TopRight</code>.</p>
-</details><details>
-<summary>A changed <code>enum</code> list doesn't show up</summary><p>The Axis device keeps a setting&#39;s definition when you upgrade an app. Remove the app, then install it again.</p>
-</details><details>
-<summary>The log says <code>TextColor '...' is not like #ffcc00</code></summary><p>The color must be <code>#</code> and exactly six hexadecimal digits. On the command line, put it in quotes: an unquoted <code>#</code> starts a comment in the shell.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary>
+<p>The Axis device&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11 and 12.3. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.</p>
+</details>
+<details>
+<summary><code>Error setting 'root.ov_values.Position'</code></summary>
+<p>The value isn&#39;t in the <code>enum</code> list. Values are case-sensitive: <code>topRight</code>, not <code>TopRight</code>.</p>
+</details>
+<details>
+<summary>A changed <code>enum</code> list doesn't show up</summary>
+<p>The Axis device keeps a setting&#39;s definition when you upgrade an app. Remove the app, then install it again.</p>
+</details>
+<details>
+<summary>The log says <code>TextColor '...' is not like #ffcc00</code></summary>
+<p>The color must be <code>#</code> and exactly six hexadecimal digits. On the command line, put it in quotes: an unquoted <code>#</code> starts a comment in the shell.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2" target="_blank" rel="noopener"><code>axoverlay2</code></a>: drawing on the video with Axoverlay 2.</li>

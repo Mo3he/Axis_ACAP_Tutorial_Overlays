@@ -148,7 +148,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_boxes</code></pre></div>
-</div></div><p>The build downloads the detector model, as in the computer vision track.</p>
+</div></div>
+<p>The build downloads the detector model, as in the computer vision track.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_boxes[558385]: Using larod device axis-a8-dlpu-tflite
@@ -203,7 +204,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_4_Bo
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_boxes&quot;</code></pre></div>
-</div></div><p>It has the same <code>appName</code>, so it replaces the bbox version on the camera. What changes in the code (see <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy section</a> for the API differences):</p>
+</div></div>
+<p>It has the same <code>appName</code>, so it replaces the bbox version on the camera. What changes in the code (see <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy section</a> for the API differences):</p>
 <ul>
 <li><strong>One overlay over the whole picture.</strong> The app creates it once, sized for the camera&#39;s largest picture, and the camera scales it to every stream.</li>
 <li><strong>Drawing is a callback.</strong> After each frame the app stores the boxes and asks for a redraw. The camera then calls the app&#39;s render function, which draws an outline for each box with Cairo, using the overlay&#39;s own width and height.</li>
@@ -234,12 +236,18 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not start the Bounding Box API</code></summary><p>Check that the manifest puts the app in the <code>video</code> group. If the message ends with <code>Resource temporarily unavailable</code> and the Axis device has AXIS OS 11, use the <a href="#a-legacy-version-for-axis-os-11">legacy version</a>.</p>
-</details><details>
-<summary>The boxes are shifted or too narrow</summary><p>The frames and the video have different shapes. If your camera&#39;s video is 4:3, ask VDO for 4:3 frames, such as 512x384, so the model sees the same picture as the video.</p>
-</details><details>
-<summary>The boxes lag behind moving objects</summary><p>Each frame takes as long as the detector, about 110 ms in the log above. Boxes are drawn when a result is ready, so they trail fast movement a little. A smaller model, or stopping other AI apps that share the accelerator, helps.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>Could not start the Bounding Box API</code></summary>
+<p>Check that the manifest puts the app in the <code>video</code> group. If the message ends with <code>Resource temporarily unavailable</code> and the Axis device has AXIS OS 11, use the <a href="#a-legacy-version-for-axis-os-11">legacy version</a>.</p>
+</details>
+<details>
+<summary>The boxes are shifted or too narrow</summary>
+<p>The frames and the video have different shapes. If your camera&#39;s video is 4:3, ask VDO for 4:3 frames, such as 512x384, so the model sees the same picture as the video.</p>
+</details>
+<details>
+<summary>The boxes lag behind moving objects</summary>
+<p>Each frame takes as long as the detector, about 110 ms in the log above. Boxes are drawn when a result is ready, so they trail fast movement a little. A smaller model, or stopping other AI apps that share the accelerator, helps.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/bounding-box" target="_blank" rel="noopener"><code>bounding-box</code></a>: drawing boxes with bbox.</li>
